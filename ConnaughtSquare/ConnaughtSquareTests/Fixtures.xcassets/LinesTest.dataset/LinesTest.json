@@ -1,0 +1,149 @@
+[
+  {
+    "parts" : [
+      {
+        "string" : "I liked him, he was."
+      }
+    ],
+    "tags" : [
+      "Pronoun",
+      "Verb",
+      "Pronoun",
+      "Pronoun",
+      "Verb"
+    ]
+  },
+  {
+    "parts" : [
+      {
+        "string" : "He is isn't he, he's over thirty."
+      }
+    ],
+    "tags" : [
+      "Pronoun",
+      "Verb",
+      "Verb",
+      "Adverb",
+      "Pronoun",
+      "Pronoun",
+      "Verb",
+      "Preposition",
+      "Number"
+    ]
+  },
+  {
+    "parts" : [
+      {
+        "string" : "I feel like I'm radioactive anyway."
+      }
+    ],
+    "tags" : [
+      "Pronoun",
+      "Verb",
+      "Preposition",
+      "Pronoun",
+      "Verb",
+      "Adjective",
+      "Noun"
+    ]
+  },
+  {
+    "parts" : [
+      {
+        "string" : "I can't do it to you."
+      }
+    ],
+    "tags" : [
+      "Pronoun",
+      "Verb",
+      "Adverb",
+      "Verb",
+      "Pronoun",
+      "Preposition",
+      "Pronoun"
+    ]
+  },
+  {
+    "parts" : [
+      {
+        "string" : "It was probably the first, because I dipped on the first."
+      }
+    ],
+    "tags" : [
+      "Pronoun",
+      "Verb",
+      "Adverb",
+      "Determiner",
+      "Adjective",
+      "Preposition",
+      "Pronoun",
+      "Verb",
+      "Preposition",
+      "Determiner",
+      "Adjective"
+    ]
+  },
+  {
+    "parts" : [
+      {
+        "string" : "Is it five series seven?"
+      }
+    ],
+    "tags" : [
+      "Verb",
+      "Pronoun",
+      "Number",
+      "Noun",
+      "Number"
+    ]
+  },
+  {
+    "parts" : [
+      {
+        "string" : "See this coming."
+      }
+    ],
+    "tags" : [
+      "Verb",
+      "Determiner",
+      "Verb"
+    ]
+  },
+  {
+    "parts" : [
+      {
+        "string" : "If you were."
+      }
+    ],
+    "tags" : [
+      "Preposition",
+      "Pronoun",
+      "Verb"
+    ]
+  },
+  {
+    "parts" : [
+      {
+        "string" : "Ok, why's that?"
+      }
+    ],
+    "tags" : [
+      "Interjection",
+      "Pronoun",
+      "Verb",
+      "Determiner"
+    ]
+  },
+  {
+    "parts" : [
+      {
+        "string" : "Yeah, we do."
+      }
+    ],
+    "tags" : [
+      "Interjection",
+      "Pronoun",
+      "Verb"
+    ]
+  }
+]

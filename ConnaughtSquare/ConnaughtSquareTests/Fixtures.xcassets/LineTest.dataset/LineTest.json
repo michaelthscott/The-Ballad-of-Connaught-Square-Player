@@ -1,0 +1,25 @@
+{
+  "parts" : [
+    {
+      "string" : "Won't get me out."
+    },
+    {
+      "string" : "You don't drink, you're a weirdo."
+    }
+  ],
+  "tags" : [
+    "Verb",
+    "Adverb",
+    "Verb",
+    "Pronoun",
+    "Particle",
+    "Pronoun",
+    "Verb",
+    "Adverb",
+    "Verb",
+    "Pronoun",
+    "Verb",
+    "Determiner",
+    "Adjective"
+  ]
+}
