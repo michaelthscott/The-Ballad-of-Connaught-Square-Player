@@ -266,12 +266,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `TuneTests.testMostFrequentNoteNumber` was missing its `@Test` attribute and never ran.
 
 [Unreleased]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.5...HEAD
-[1.5]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.4.1...v1.5
-[1.4.1]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.4...v1.4.1
-[1.4]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.3.2...v1.4
-[1.3.2]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.3.1...v1.3.2
-[1.3.1]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.3...v1.3.1
-[1.3]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.2...v1.3
-[1.2]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.1...v1.2
-[1.1]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.0...v1.1
-[1.0]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/releases/tag/v1.0
+[1.5]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/releases/tag/v1.5
