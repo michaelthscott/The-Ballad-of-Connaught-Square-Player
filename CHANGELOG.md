@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.5] - 2026-12-10
+
 ### Added
 
 - Settings › Acknowledgements credits the CMU Pronouncing Dictionary, from which the lexicon is derived, and the GeneralUser GS SoundFont bank, with their licenses.
@@ -263,7 +265,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - As a result, `Composer.initialNote` is the most frequent pitch across the tunes rather than the highest, so compositions no longer begin at the ceiling of their range.
 - `TuneTests.testMostFrequentNoteNumber` was missing its `@Test` attribute and never ran.
 
-[Unreleased]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.5...HEAD
+[1.5]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.4.1...v1.5
 [1.4.1]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.4...v1.4.1
 [1.4]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.3.2...v1.4
 [1.3.2]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.3.1...v1.3.2
