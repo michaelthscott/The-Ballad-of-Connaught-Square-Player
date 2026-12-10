@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import PerformanceSpeech
 
 /// The tunables of the recitation: how the pitch moves, how fast the voices speak, and how long they
 /// pause. They're the performance's own, so a change is heard from its next part, and the app keeps
@@ -33,7 +34,7 @@ struct RecitationSettingsView: View {
 			pause("Trailing …", $performance.style.trailingEllipsisPause, default: standard.trailingEllipsisPause)
 			pause("Hesitation …", $performance.style.hesitationPause, default: standard.hesitationPause)
 			pause("Comma", $performance.style.commaPause, default: standard.commaPause)
-			pause("Line end", $performance.style.lineEndPause, default: standard.lineEndPause)
+			pause("Line end", $performance.style.endPause, default: standard.endPause)
 			pause("Caesura", $performance.style.caesuraPause, default: standard.caesuraPause)
 		}
 	}

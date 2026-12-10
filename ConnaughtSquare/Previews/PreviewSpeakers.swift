@@ -7,10 +7,11 @@
 
 import Foundation
 import SwiftUI
+import PerformanceSpeech
 
 struct PreviewSpeakers: PreviewModifier {
     static func makeSharedContext() async throws -> Speakers {
-        Speakers()
+        Speakers(roles: RoleConfiguration.ballad)
     }
     
     func body(content: Content, context: Speakers) -> some View {

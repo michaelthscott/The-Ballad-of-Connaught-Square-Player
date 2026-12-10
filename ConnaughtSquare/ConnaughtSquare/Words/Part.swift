@@ -7,6 +7,8 @@
 
 import Foundation
 import AVFoundation
+import PerformanceSpeech
+import PerformanceUtilities
 
 /// A part of a line, recited by whichever voice's turn it is.
 @Observable final class Part {

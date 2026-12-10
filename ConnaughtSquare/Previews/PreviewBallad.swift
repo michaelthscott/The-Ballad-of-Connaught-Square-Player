@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import PerformanceUtilities
 
 struct PreviewBallad: PreviewModifier {
     static func makeSharedContext() async throws -> Ballad {

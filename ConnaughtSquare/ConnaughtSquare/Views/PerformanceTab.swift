@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import PerformanceSpeech
 
 struct PerformanceTab: View {
     @Environment(Ballad.self) var ballad
@@ -36,7 +37,7 @@ struct PerformanceTab: View {
                      proxy.scrollTo(scrollPosition, anchor: .bottom)
                 }
             }
-            VoiceDownloadNotice()
+            VoiceDownloadNotice(work: "The ballad")
                 .frame(maxWidth: 350)
             HStack {
                 if performance.state == .playing {

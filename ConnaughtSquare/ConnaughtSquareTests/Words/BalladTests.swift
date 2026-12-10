@@ -8,6 +8,7 @@
 import Foundation
 import Testing
 @testable import ConnaughtSquare
+import PerformanceUtilities
 
 final class BalladTests {
     var ballad: Ballad!

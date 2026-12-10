@@ -7,6 +7,7 @@
 
 import SwiftUI
 import AVFoundation
+import PerformanceSpeech
 
 /// Where the music's volume is kept between launches.
 private let musicVolumeKey = "MusicVolume"

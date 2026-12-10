@@ -7,6 +7,7 @@
 
 import SwiftUI
 import AVFoundation
+import PerformanceSpeech
 
 struct SpeakersView: View {
 	@Environment(Speakers.self) var speakers
@@ -14,11 +15,11 @@ struct SpeakersView: View {
     var body: some View {
 		@Bindable var speakers = speakers
         VStack(alignment: .leading) {
-            VoiceDownloadNotice()
+            VoiceDownloadNotice(work: "The ballad")
             // The roles are fixed by the score, so their indices are stable identities.
             ForEach(speakers.roles.indices, id: \.self) { index in
                 Picker(selection: $speakers.voices[index], label: Text(speakers.roles[index])) {
-                    ForEach(speakers.availableSpeakers) { speaker in
+                    ForEach(speakers.availableSpeakers(forRole: index)) { speaker in
                         Text(speaker.name).tag(speaker)
                     }
                 }

@@ -7,6 +7,10 @@
 
 import Testing
 @testable import ConnaughtSquare
+import PerformanceMusic
+import PerformanceSpeech
+import PerformanceTestSupport
+import PerformanceUtilities
 
 @MainActor
 struct EventsSequenceTests {
@@ -16,7 +20,7 @@ struct EventsSequenceTests {
         Ballad.test(partsInFirstLine: partsInFirstLine)
     }
 
-    func makeSequence(partsInFirstLine: Int = 2, score: Score = .standard) -> EventsSequence {
+    func makeSequence(partsInFirstLine: Int = 2, score: BalladScore = .standard) -> EventsSequence {
         let performance = Performance(score: score,
                                       ballad: makeBallad(partsInFirstLine: partsInFirstLine),
                                       speakers: Speakers.cached())
@@ -31,7 +35,7 @@ struct EventsSequenceTests {
 
     /// One cue for each part of the ballad. A ballad sorts its lines, so the cues are matched
     /// by the part they recite rather than by position.
-    func cues(partsInFirstLine: Int, score: Score = .standard) throws -> [Cue] {
+    func cues(partsInFirstLine: Int, score: BalladScore = .standard) throws -> [Cue] {
         let ballad = makeBallad(partsInFirstLine: partsInFirstLine)
         var sequence = EventsSequence(performance: Performance(score: score, ballad: ballad, speakers: Speakers.cached()))
         var cues: [Cue] = []
@@ -46,8 +50,8 @@ struct EventsSequenceTests {
     }
 
     /// A track playing from the start for some seconds.
-    func track(_ instruments: [InstrumentName], seconds: Double) -> Track {
-        Track(instruments: instruments, stretches: [Stretch(start: .seconds(0), end: .seconds(seconds))])
+    func track(_ programs: [InstrumentName], seconds: Double) -> Track {
+        Track(programs: programs, stretches: [Stretch(start: .seconds(0), end: .seconds(seconds))])
     }
 
     /// The ballad is introduced by the string trio playing for thirteen seconds and a second's rest,
@@ -56,7 +60,7 @@ struct EventsSequenceTests {
         var sequence = makeSequence()
         let cue = try nextCue(of: &sequence)
         #expect(cue.intermissionLength == .seconds(14))
-        #expect(cue.intermission.map(\.instrument.name) == [.violin, .viola, .cello])
+        #expect(cue.intermission.map(\.instrument.program) == [.violin, .viola, .cello])
         #expect(cue.intermission.allSatisfy { $0.stretches == [Stretch(start: .seconds(0), end: .seconds(13))] })
         #expect(cue.recitationStart == .zero)
         #expect(cue.events.isEmpty)
@@ -71,7 +75,7 @@ struct EventsSequenceTests {
 
     /// Only the cue for a canto's first part rests after the canto's title, for as long as the score says.
     @Test func testCantoTitleRest() throws {
-        var score = Score.standard
+        var score = BalladScore.standard
         score.cantoTitleRest = 2
         let cues = try cues(partsInFirstLine: 2, score: score)
         #expect(cues.map(\.cantoTitleRest) == [.seconds(2), .zero, .zero])
@@ -80,7 +84,7 @@ struct EventsSequenceTests {
     /// Only the cue for the ballad's first part shows its title and rests after it, before the
     /// introduction, for as long as the score says.
     @Test func testBalladTitleRest() throws {
-        var score = Score.standard
+        var score = BalladScore.standard
         score.balladTitleRest = 2
         let cues = try cues(partsInFirstLine: 2, score: score)
         #expect(cues.map(\.beginsBallad) == [true, false, false])
@@ -138,7 +142,7 @@ struct EventsSequenceTests {
             for part in line.parts {
                 let cue = try nextCue(of: &sequence)
                 #expect(cue.declamation.words.map(\.text) == part.string.split(whereSeparator: \.isWhitespace).map(String.init))
-                #expect(cue.declamation.position == (line.parts.last === part ? .lineEnd : .caesura))
+                #expect(cue.declamation.position == (line.parts.last === part ? .end : .caesura))
             }
         }
     }
@@ -213,25 +217,25 @@ struct EventsSequenceTests {
 
     /// Each instrument of each track has an event of its own, playing the track's stretches.
     @Test func testEventForEachInstrument() throws {
-        var score = Score.standard
+        var score = BalladScore.standard
         let stretches = [Stretch(start: .seconds(0), end: .seconds(5)),
                          Stretch(start: .seconds(5), end: .afterRecitation(seconds: 1), volume: 0.6)]
         score.firstLine = Interlude(recitationStart: 5.5,
                                        tracks: [track([.acousticGrandPiano, .harpsichord], seconds: 2),
-                                                Track(instruments: [.viola], stretches: stretches)])
+                                                Track(programs: [.viola], stretches: stretches)])
         var sequence = makeSequence(score: score)
         let cue = try nextCue(of: &sequence)
         #expect(cue.recitationStart == .milliseconds(5500))
-        #expect(cue.events.map(\.instrument.name) == [.acousticGrandPiano, .harpsichord, .viola])
+        #expect(cue.events.map(\.instrument.program) == [.acousticGrandPiano, .harpsichord, .viola])
         #expect(cue.events.last?.stretches == stretches)
     }
 
     /// An instrument playing until the part has been recited has a melody composed for as long as
     /// the part is expected to take, so it doesn't need to repeat.
     @Test func testMelodyLastsAsLongAsThePart() throws {
-        var score = Score.standard
+        var score = BalladScore.standard
         score.firstLine = Interlude(recitationStart: 2,
-                                       tracks: [Track(instruments: [.viola], stretches: [Stretch(start: .seconds(1), end: .endOfRecitation)])])
+                                       tracks: [Track(programs: [.viola], stretches: [Stretch(start: .seconds(1), end: .endOfRecitation)])])
         let ballad = makeBallad()
         var sequence = EventsSequence(performance: Performance(score: score, ballad: ballad, speakers: Speakers.cached()))
         let cue = try nextCue(of: &sequence)
@@ -243,17 +247,17 @@ struct EventsSequenceTests {
     /// An instrument that continues carries on the melody it stopped at in the part before, and one
     /// that doesn't, or that the part before didn't play, starts a new one.
     @Test func testInstrumentContinuesItsMelody() throws {
-        var score = Score.standard
+        var score = BalladScore.standard
         let stretches = [Stretch(start: .seconds(0), end: .endOfRecitation)]
-        score.part = Interlude(tracks: [Track(instruments: [.viola, .cello], stretches: stretches, continues: true),
-                                        Track(instruments: [.violin], stretches: stretches)])
+        score.part = Interlude(tracks: [Track(programs: [.viola, .cello], stretches: stretches, continues: true),
+                                        Track(programs: [.violin], stretches: stretches)])
         var sequence = makeSequence(partsInFirstLine: 2, score: score)
         _ = sequence.next()
         var melody = Cycle(elements: [Note(value: .a2, duration: .quaver), Note(value: .c3, duration: .quaver)])
         _ = melody.next()
-        let next = sequence.next(continuing: [.viola: melody, .violin: melody])
+        let next = sequence.next(continuing: ["Viola": melody, "Violin": melody])
         let cue = try #require(next)
-        let notes = Dictionary(uniqueKeysWithValues: cue.events.map { ($0.instrument.name, $0.notes) })
+        let notes = Dictionary(uniqueKeysWithValues: cue.events.map { ($0.instrument.program, $0.notes) })
         #expect(notes[.viola]?.elements == melody.elements)
         #expect(notes[.viola]?.currentIndex == melody.currentIndex)
         // The cello didn't play in the part before, and the violin doesn't continue.
@@ -263,11 +267,11 @@ struct EventsSequenceTests {
 
     /// An intermission starts every melody afresh, even for an instrument that continues.
     @Test func testIntermissionStartsMelodiesAfresh() throws {
-        var score = Score.standard
-        score.firstLine = Interlude(tracks: [Track(instruments: [.viola], stretches: [Stretch(start: .seconds(0), end: .endOfRecitation)], continues: true)])
+        var score = BalladScore.standard
+        score.firstLine = Interlude(tracks: [Track(programs: [.viola], stretches: [Stretch(start: .seconds(0), end: .endOfRecitation)], continues: true)])
         var sequence = makeSequence(score: score)
         let melody = Cycle(elements: [Note(value: .a2, duration: .quaver)])
-        let next = sequence.next(continuing: [.viola: melody])
+        let next = sequence.next(continuing: ["Viola": melody])
         let cue = try #require(next)
         #expect(cue.intermission.isEmpty == false)
         #expect(cue.events.first?.notes.elements != melody.elements)
@@ -276,7 +280,7 @@ struct EventsSequenceTests {
     /// The introduction plays before the ballad only, and the stanza's first line, each later line and
     /// each part are opened by their own interludes.
     @Test func testIntroductionPlaysOnlyBeforeTheBallad() throws {
-        var score = Score.standard
+        var score = BalladScore.standard
         score.introduction = Intermission(seconds: 3)
         score.canto = Intermission(seconds: 4)
         score.stanza = Intermission(seconds: 5)

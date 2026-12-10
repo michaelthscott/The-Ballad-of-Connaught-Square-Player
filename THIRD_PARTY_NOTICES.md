@@ -44,7 +44,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## GeneralUser GS
 
-`ConnaughtSquare/ConnaughtSquare/GeneralUser GS MuseScore v1.442.sf2` is the [GeneralUser GS](https://www.schristiancollins.com/generaluser.php) SoundFont bank by S. Christian Collins.
+`GeneralUser GS MuseScore v1.442.sf2` is the [GeneralUser GS](https://www.schristiancollins.com/generaluser.php) SoundFont bank by S. Christian Collins. It comes into the app with [PerformanceKit](https://github.com/michaelthscott/PerformanceKit), at `Sources/PerformanceMusic/Resources/`.
 
 ```
 ** License of the complete work **

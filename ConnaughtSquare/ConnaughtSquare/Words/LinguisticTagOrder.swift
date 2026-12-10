@@ -8,6 +8,7 @@
 import Foundation
 import NaturalLanguage
 import SwiftUI
+import PerformanceUtilities
 
 /// Ordered linguistic tags.
 @Observable final class LinguisticTagOrder {

@@ -7,7 +7,9 @@
 
 import Foundation
 import os
-import Synchronization
+import PerformanceMusic
+import PerformanceSpeech
+import PerformanceUtilities
 
 private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "ConnaughtSquare", category: "Performance")
 
@@ -37,7 +39,7 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Connaugh
     private(set) var announcedCantoCount: Int = 0
     let ballad: Ballad
     let speakers: Speakers
-    let score: Score
+    let score: BalladScore
     let arranger: Arranger
     /// What the melodies are composed with. Each performance of the ballad starts from a copy of
     /// it, so a seeded generator composes the same music every time.
@@ -70,18 +72,18 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Connaugh
     ///   - soundBank: The sound bank to play on.
     ///   - speech: What recites the parts. By default, a speech synthesizer.
     ///   - randomNumberGenerator: What the melodies are composed with. By default, the system's.
-    init(score: Score = .bundled,
+    init(score: BalladScore = .bundled,
          ballad: Ballad = Ballad(),
          speakers: Speakers? = nil,
          soundBank: SoundBank = .shared,
          speech: (any SpeechSynthesizing)? = nil,
          randomNumberGenerator: any RandomNumberGenerator = SystemRandomNumberGenerator()) {
         self.score = score
-        arranger = Arranger(score: score)
+        arranger = Arranger(score: score.score)
         self.ballad = ballad
-        self.speakers = speakers ?? Speakers()
+        self.speakers = speakers ?? Speakers(roles: RoleConfiguration.ballad)
         self.soundBank = soundBank
-        self.speech = speech ?? SpeechSynthesizer()
+        self.speech = speech ?? SpeechSynthesizer(warmUpText: "Connaught Square")
         self.randomNumberGenerator = randomNumberGenerator
     }
 
@@ -169,7 +171,7 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Connaugh
         speech.warmUp(speakers.voices.map(\.voice))
         // Load every instrument before the introduction, so that none loads its preset while others
         // play. It's queued with the engine changes, so a stop meanwhile takes effect after it.
-        let instruments = score.instruments
+        let instruments = score.score.instruments
         controlEngine { soundBank in
             do {
                 try await soundBank.warmUp(instruments)
@@ -181,7 +183,7 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Connaugh
         await titleCleared
         var events = EventsSequence(performance: self)
         // Where each instrument's melody stopped in the last part, for the next to carry on.
-        var melodies: [InstrumentName: Cycle<Note>] = [:]
+        var melodies: [String: Cycle<Note>] = [:]
         while !Task.isCancelled, let cue = events.next(continuing: melodies) {
             await soundBank.pauseGate.wait()
             guard !Task.isCancelled else { break }
@@ -197,7 +199,7 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Connaugh
 
     /// Performs one cue, returning when the recitation and every instrument have finished.
     /// - Returns: Where each instrument's melody stopped, not counting the intermission's.
-    private func perform(_ cue: Cue) async -> [InstrumentName: Cycle<Note>] {
+    private func perform(_ cue: Cue) async -> [String: Cycle<Note>] {
         logger.debug("\(cue.description)")
         let soundBank = soundBank
         // Show the ballad's title as the performance starts, and rest after it as the score says
@@ -209,7 +211,7 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Connaugh
                 guard !Task.isCancelled else { return [:] }
             }
         }
-        await Self.playIntermission(cue.intermission, lasting: cue.intermissionLength, on: soundBank)
+        await EventPlayer.playIntermission(cue.intermission, lasting: cue.intermissionLength, on: soundBank)
         guard !Task.isCancelled else { return [:] }
         // Show the canto's title before its first stanza is recited, and rest after it as the
         // score says before the stanza's music comes in.
@@ -225,6 +227,7 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Connaugh
         let part = cue.part
         let declamation = cue.declamation
         let speaker = cue.speaker
+        let pace = cue.pace
         let pan = cue.pan
         let volume = cue.volume
         let recitationStart = cue.recitationStart
@@ -232,12 +235,12 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Connaugh
             try? await soundBank.pauseGate.sleep(for: recitationStart)
             await soundBank.pauseGate.wait()
             guard !Task.isCancelled else { return }
-            await self.recite(part, as: declamation, by: speaker, at: pan, volume: volume)
+            await self.recite(part, as: declamation, by: speaker, pace: pace, at: pan, volume: volume)
         }
         // The events are `Sendable`, so they play off the main actor while the part — which isn't —
         // is recited on it. Take them out of the cue first, so the child task doesn't capture its part.
         let events = cue.events
-        async let melodies = Self.play(events, on: soundBank, alongside: recitation)
+        async let melodies = EventPlayer.play(events, on: soundBank, alongside: recitation)
         await withTaskCancellationHandler {
             await recitation.value
         } onCancel: {
@@ -246,115 +249,13 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Connaugh
         return await melodies
     }
 
-    /// Recites the part as its declamation shapes it, in the speaker's voice, from where the speaker
-    /// stands in stereo and as loud as the speaker's role is played.
+    /// Recites the part as its declamation shapes it, in the speaker's voice at the role's pace, from
+    /// where the speaker stands in stereo and as loud as the speaker's role is played.
     ///
     /// The part is marked as recited before speech begins so that the text appears as it is spoken.
-    private func recite(_ part: Part, as declamation: Declamation, by speaker: Speaker, at pan: Float, volume: Float) async {
+    private func recite(_ part: Part, as declamation: Declamation, by speaker: Speaker, pace: Float, at pan: Float, volume: Float) async {
         part.isRecited = true
         spokenPartCount += 1
-        await speech.speak(declamation, in: speaker.voice, pan: pan, volume: volume)
-    }
-
-    /// Plays an intermission's events together, returning once they've finished and its length has
-    /// passed. Time paused doesn't count towards it. `nonisolated` so it runs off the main actor.
-    nonisolated static func playIntermission(_ events: [Event], lasting length: Duration, on soundBank: SoundBank) async {
-        guard !events.isEmpty || length > .zero else { return }
-        // Nothing is recited in an intermission, so nothing in it waits for a recitation.
-        let noRecitation = Task<Void, Never> {}
-        async let rest: Void = { try? await soundBank.pauseGate.sleep(for: length) }()
-        _ = await play(events, on: soundBank, alongside: noRecitation)
-        await rest
-    }
-
-    /// Plays the events together, from the start of the cue, returning once they've all finished.
-    /// `nonisolated` so it runs off the main actor.
-    /// - Parameters:
-    ///   - events: The events to play.
-    ///   - soundBank: The sound bank to play on.
-    ///   - recitation: The recitation that times counted from the end of the recitation wait for.
-    /// - Returns: Where each instrument's melody stopped, so that the next part can carry it on.
-    nonisolated static func play(_ events: [Event], on soundBank: SoundBank, alongside recitation: Task<Void, Never>) async -> [InstrumentName: Cycle<Note>] {
-        let recited = Flag()
-        return await withTaskGroup(of: (InstrumentName, Cycle<Note>)?.self) { group in
-            group.addTask {
-                await recitation.value
-                recited.set()
-                return nil
-            }
-            for event in events {
-                group.addTask {
-                    (event.instrument.name, await play(event, on: soundBank, alongside: recitation, recited: recited))
-                }
-            }
-            var melodies: [InstrumentName: Cycle<Note>] = [:]
-            for await case let (instrument, melody)? in group {
-                melodies[instrument] = melody
-            }
-            return melodies
-        }
-    }
-
-    /// Plays the event's stretches in turn, carrying its melody on from one to the next.
-    ///
-    /// Each note is played in full, so a stretch can run past its end by part of a note; the instrument
-    /// makes that up by starting the next stretch, or waiting out the gap before it, that much later.
-    /// - Returns: The melody, moved on past the notes played.
-    private nonisolated static func play(_ event: Event, on soundBank: SoundBank, alongside recitation: Task<Void, Never>, recited: Flag) async -> Cycle<Note> {
-        var notes = event.notes
-        let instrument = event.instrument.name
-        // Where the instrument has reached in the cue, and how far its last note ran past it.
-        var position = Moment.seconds(0)
-        var overrun = Duration.zero
-        do {
-            for stretch in event.stretches {
-                // Wait out any gap since the last stretch.
-                switch (position, stretch.start) {
-                case (.seconds(let from), .seconds(let to)), (.afterRecitation(let from), .afterRecitation(let to)):
-                    let gap = Duration.seconds(to - from)
-                    try await soundBank.pauseGate.sleep(for: gap - overrun)
-                    overrun = max(overrun - gap, .zero)
-                case (.seconds, .afterRecitation(let seconds)):
-                    await recitation.value
-                    overrun = .zero
-                    try await soundBank.pauseGate.sleep(for: .seconds(seconds))
-                case (.afterRecitation, .seconds):
-                    // The score reader doesn't allow a time from the start after one from the end.
-                    break
-                }
-                // Play the stretch.
-                let length: Duration
-                switch (stretch.start, stretch.end) {
-                case (.seconds(let from), .seconds(let to)), (.afterRecitation(let from), .afterRecitation(let to)):
-                    length = .seconds(to - from) - overrun
-                case (.seconds, .afterRecitation(let seconds)):
-                    _ = try await soundBank.play(notes: &notes, instrument: instrument, volume: stretch.volume) { _ in !recited.isSet }
-                    length = .seconds(seconds)
-                case (.afterRecitation, .seconds):
-                    length = .zero
-                }
-                let played = try await soundBank.play(notes: &notes, instrument: instrument, volume: stretch.volume) { $0 < length }
-                overrun = max(played.reduce(Duration.zero) { $0 + $1.duration.duration } - length, .zero)
-                position = stretch.end
-                guard !Task.isCancelled else { break }
-            }
-        } catch is CancellationError {
-        } catch {
-            logger.error("Couldn't play \(event.instrument): \(String(describing: error))")
-        }
-        return notes
-    }
-}
-
-/// Whether something has happened, which any task can check without waiting for it.
-private final class Flag: Sendable {
-    private let state = Mutex(false)
-
-    var isSet: Bool {
-        state.withLock { $0 }
-    }
-
-    func set() {
-        state.withLock { $0 = true }
+        await speech.speak(declamation, in: speaker.voice, pace: pace, pan: pan, volume: volume)
     }
 }

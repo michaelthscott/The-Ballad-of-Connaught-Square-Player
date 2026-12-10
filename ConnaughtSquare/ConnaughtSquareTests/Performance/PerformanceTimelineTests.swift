@@ -8,6 +8,10 @@
 import Testing
 import AVFoundation
 @testable import ConnaughtSquare
+import PerformanceMusic
+import PerformanceSpeech
+import PerformanceTestSupport
+import PerformanceUtilities
 
 /// Whole performances of a small ballad, timed on a manual clock, with the parts recited by a
 /// stand-in that records them rather than by real speech.
@@ -123,7 +127,7 @@ struct PerformanceTimelineTests {
     @Test func testRecitationsStartOnTime() async throws {
         let timeline = timeline()
         // With this seed, the introduction's last note runs on past its length, which the first part waits for.
-        let score = Score.timeline
+        let score = BalladScore.timeline
         #expect(try #require(timeline.cantoTitles.first) > .seconds(score.balladTitleRest + score.introduction.seconds))
         performance.play()
         _ = await finish()
@@ -137,7 +141,7 @@ struct PerformanceTimelineTests {
         #expect(performance.announcedCantoCount == 0)
         // Past the title rest and the introduction, into the canto's title rest.
         let cantoTitle = try #require(timeline().cantoTitles.first)
-        await clock.advance(by: cantoTitle + .seconds(Score.timeline.cantoTitleRest / 2))
+        await clock.advance(by: cantoTitle + .seconds(BalladScore.timeline.cantoTitleRest / 2))
         #expect(performance.announcedCantoCount == 1)
         #expect(speech.recitations.isEmpty)
         await clock.advance(by: .seconds(1))
@@ -186,11 +190,11 @@ struct PerformanceTimelineTests {
     }
 }
 
-private extension Score {
+private extension BalladScore {
     /// A short score: a second's rest after the ballad's title, an introduction of two seconds of
     /// viola, and a second's rest after the canto's title. Later lines open with a second of viola,
     /// recited a second in, and later parts with half a second's silence.
-    static let timeline = Score(title: "Timeline",
+    static let timeline = BalladScore(title: "Timeline",
                                 balladTitleRest: 1,
                                 introduction: Intermission(tracks: [.viola(seconds: 2)]),
                                 canto: Intermission(),
@@ -204,6 +208,6 @@ private extension Score {
 private extension Track {
     /// The viola plays from the start for the seconds.
     static func viola(seconds: Double) -> Track {
-        Track(instruments: [.viola], stretches: [Stretch(start: .seconds(0), end: .seconds(seconds))])
+        Track(programs: [.viola], stretches: [Stretch(start: .seconds(0), end: .seconds(seconds))])
     }
 }

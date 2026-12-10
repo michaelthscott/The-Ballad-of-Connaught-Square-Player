@@ -8,6 +8,7 @@
 import Foundation
 import Testing
 @testable import ConnaughtSquare
+import PerformanceUtilities
 
 /// Checks the ballad's lines asset, so that edits to its punctuation can't break the words.
 final class LinesTests {

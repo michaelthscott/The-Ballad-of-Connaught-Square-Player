@@ -13,6 +13,7 @@ import AppKit
 import UIKit
 #endif
 @testable import ConnaughtSquare
+import PerformanceSpeech
 
 final class PartTests {
     
@@ -47,6 +48,16 @@ final class PartTests {
         }
     }
     
+    /// The pronunciations of "Keeping records.", decoded as a part's are, since PerformanceKit
+    /// makes them only by decoding.
+    private static func keepingRecordsPronunciations() throws -> [CorrectPronunciation] {
+        let json = #"""
+            [{"ipa": "ˈkiːpɪŋ", "location": 0, "length": 7},
+             {"ipa": "ˈɻɛ.ˈkɔɻts", "location": 8, "length": 7}]
+            """#
+        return try JSONDecoder().decode([CorrectPronunciation].self, from: Data(json.utf8))
+    }
+
     @Test func testAsset() {
         let resource = "Part"
         guard let asset = NSDataAsset(name: "\(resource)", bundle: Bundle(for: Self.self)) else {
@@ -59,9 +70,7 @@ final class PartTests {
             // Update if the asset changes.
             let string = "Keeping records."
             #expect(part.string == string)
-            #expect(part.pronunciations == [
-                CorrectPronunciation(ipa: "ˈkiːpɪŋ", location: 0, length: 7),
-                CorrectPronunciation(ipa: "ˈɻɛ.ˈkɔɻts", location: 8, length: 7)])
+            #expect(part.pronunciations == (try Self.keepingRecordsPronunciations()))
         } catch let error {
             Issue.record("failed to read \(resource): \(error)")
         }
@@ -69,9 +78,11 @@ final class PartTests {
         
     @Test func testCodable() {
         
-        let part = Part(string: "Keeping records.", pronunciations: [
-            CorrectPronunciation(ipa: "ˈkiːpɪŋ", location: 0, length: 7),
-            CorrectPronunciation(ipa: "ˈɻɛ.ˈkɔɻts", location: 8, length: 7)])
+        guard let pronunciations = try? Self.keepingRecordsPronunciations() else {
+            Issue.record("Failed to make the pronunciations")
+            return
+        }
+        let part = Part(string: "Keeping records.", pronunciations: pronunciations)
         let encoder = JSONEncoder()
         guard let data = try? encoder.encode(part) else {
             Issue.record("Failed to encode")

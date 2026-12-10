@@ -14,7 +14,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The app is now released under the MIT License rather than CC0 1.0. The third-party material it bundles keeps its own licenses, listed in `THIRD_PARTY_NOTICES.md`.
 
+- The music, playback and recitation now come from [PerformanceKit](https://github.com/michaelthscott/PerformanceKit), a Swift package shared with Teddy's Diary, in place of the app's own copies.
+  - The melodies are composed from note patterns made from The Sash My Father Wore and The British Grenadiers, rather than from the tunes themselves, so they vary slightly. The tunes no longer ship with the app.
+  - Each role's voice picker offers the voices for that role: Daniel for the first and Arthur for the second, or the voices standing in for them. A role's pace and standard volume apply while it's recited in its own voice.
+  - The notice asking for the voices to be downloaded names the language to find them under.
+  - Every word but a function word is stressed, so "y'all" now is.
+
 - The app has moved, with its history, from [The-Ballad-of-Connaught-Square](https://github.com/michaelthscott/The-Ballad-of-Connaught-Square) to its own repo, with the Xcode project at `ConnaughtSquare/` rather than `Player/ConnaughtSquare/`.
+
+### Removed
+
+- The app no longer runs on visionOS, only on iOS, iPadOS and macOS.
 
 ## [1.4.1] - 2026-11-18
 

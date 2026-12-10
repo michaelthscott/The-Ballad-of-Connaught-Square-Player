@@ -8,6 +8,7 @@
 import Foundation
 import NaturalLanguage
 import Accessibility
+import PerformanceUtilities
 
 // The tags are stored with the lines rather than parsed from the string, as the app never tags at runtime:
 // some run destinations lack the tagger's assets, and its results can change between OS versions.

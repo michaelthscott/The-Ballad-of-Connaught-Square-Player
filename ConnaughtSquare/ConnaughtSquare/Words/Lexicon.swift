@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import PerformanceUtilities
 
 // Use the Lexicon tool to get approximate pronunciations for any new words.
 // http://www.speech.cs.cmu.edu/tools/lextool.html

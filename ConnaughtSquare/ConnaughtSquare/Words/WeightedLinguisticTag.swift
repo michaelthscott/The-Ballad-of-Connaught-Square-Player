@@ -7,6 +7,7 @@
 
 import NaturalLanguage
 import Accessibility
+import PerformanceUtilities
 
 enum WeightedLinguisticTag {
     case noun(weight: Int = 0)
