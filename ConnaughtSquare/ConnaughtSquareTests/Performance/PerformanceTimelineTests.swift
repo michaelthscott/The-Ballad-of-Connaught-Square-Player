@@ -26,7 +26,7 @@ struct PerformanceTimelineTests {
         speech = RecordingSpeech(clock: clock, gate: soundBank.pauseGate)
         // Seeded, so that the test's own sequence of cues composes the music the performance plays.
         performance = Performance(score: .timeline, ballad: .test(), speakers: Speakers.cached(), soundBank: soundBank, speech: speech,
-                                  randomNumberGenerator: SeededRandomNumberGenerator(seed: 1))
+                                  randomNumberGenerator: SeededRandomNumberGenerator(seed: 3))
     }
 
     /// The cue for each part, in the order the performance recites them.

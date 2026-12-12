@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The melodies are composed in the melodic style of The Sash My Father Wore and The British Grenadiers, and can include rests.
+
 ## [1.5] - 2026-12-10
 
 ### Added
