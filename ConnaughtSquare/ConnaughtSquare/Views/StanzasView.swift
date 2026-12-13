@@ -11,10 +11,10 @@ struct StanzasView: View {
     let stanzas: [Stanza]
     
     var body: some View {
-        VStack(alignment: .leading) {
+        // A fixed spacing, rather than a flexible Spacer, keeps every stanza gap the same height.
+        VStack(alignment: .leading, spacing: 16.0) {
             ForEach(stanzas) { stanza in
                 StanzaView(stanza: stanza)
-                Spacer()
             }
         }
     }
