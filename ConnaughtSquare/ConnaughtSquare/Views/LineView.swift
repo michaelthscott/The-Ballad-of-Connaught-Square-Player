@@ -73,3 +73,13 @@ struct LineView: View {
     return LineView(line: line)
 		.frame(width: 400.0)
 }
+
+#Preview("Hanging indent", traits: .modifier(PreviewBallad())) {
+    @Previewable @Environment(Ballad.self) var ballad
+    let line = ballad.lines.filter { line in
+        line.string.count > 100
+    }.first!
+    line.isRecited = true
+    return LineView(line: line)
+        .frame(width: 400.0)
+}
