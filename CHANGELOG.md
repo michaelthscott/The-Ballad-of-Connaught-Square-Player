@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-23
+
+### Fixed
+
+- The performance no longer stalls after the first line, with its music looping, on the 27.3 releases.
+
 ## [1.6.1] - 2026-12-13
 
 ### Changed
@@ -278,7 +284,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - As a result, `Composer.initialNote` is the most frequent pitch across the tunes rather than the highest, so compositions no longer begin at the ceiling of their range.
 - `TuneTests.testMostFrequentNoteNumber` was missing its `@Test` attribute and never ran.
 
-[Unreleased]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.6.2...HEAD
+[1.6.2]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.6...v1.6.1
 [1.6]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.5...v1.6
 [1.5]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/releases/tag/v1.5
