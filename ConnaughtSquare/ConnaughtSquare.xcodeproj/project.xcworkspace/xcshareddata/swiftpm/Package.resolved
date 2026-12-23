@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/michaelthscott/PerformanceKit",
       "state" : {
-        "revision" : "e2a41778d2e7a847c863ac527c846d1ef31ab940",
-        "version" : "0.4.0"
+        "revision" : "4521679a0a099409befbb808bd0dc51ad0186d9e",
+        "version" : "0.4.1"
       }
     }
   ],
