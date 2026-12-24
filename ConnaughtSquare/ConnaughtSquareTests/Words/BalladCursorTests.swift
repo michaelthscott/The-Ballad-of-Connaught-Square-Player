@@ -22,12 +22,16 @@ struct BalladCursorTests {
         #expect(sequence.cursor?.lineIndex == 2)
         #expect(sequence.next() != nil)
         #expect(sequence.cursor?.lineIndex == 3)
+        #expect(sequence.cursor?.partIndex == 0)
+        // The first stanza's last line has two parts.
+        #expect(sequence.next() != nil)
+        #expect(sequence.cursor?.stanzaIndex == 0)
+        #expect(sequence.cursor?.lineIndex == 3)
+        #expect(sequence.cursor?.partIndex == 1)
         #expect(sequence.next() != nil)
         #expect(sequence.cursor?.stanzaIndex == 1)
         #expect(sequence.cursor?.lineIndex == 4)
-        #expect(sequence.next() != nil)
-        #expect(sequence.cursor?.stanzaIndex == 1)
-        #expect(sequence.cursor?.lineIndex == 5)
+        #expect(sequence.cursor?.partIndex == 0)
     }
 
     @Test func testCurrentPart() async throws {
@@ -37,7 +41,7 @@ struct BalladCursorTests {
         while sequence.next() != nil {
             string = sequence.currentPart?.string
         }
-        #expect(string == "Woah.")
+        #expect(string == "CSO's.")
     }
 
     /// Once the last part has been passed the sequence stays finished rather than starting again.

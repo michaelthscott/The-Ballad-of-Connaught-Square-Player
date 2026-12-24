@@ -11,13 +11,13 @@ import Testing
 struct RhymeIndexTests {
     
     @Test func testIsUnused() {
-        let rhymeIndex = RhymeIndex(rhyme: Rhyme(phonemes: [Phoneme(sound: .AA, stress: .primaryStress)]), index: 123)
+        let rhymeIndex = RhymeIndex(rhyme: Rhyme(phonemes: [Phoneme(sound: .palm, stress: .primaryStress)]), index: 123)
         #expect(rhymeIndex.isUnused)
     }
     
     @Test func testDescription() {
-        let rhymeIndex = RhymeIndex(rhyme: Rhyme(phonemes: [Phoneme(sound: .AA, stress: .primaryStress)]), index: 123)
-        #expect(rhymeIndex.description == "(123, AA1, unused)")
+        let rhymeIndex = RhymeIndex(rhyme: Rhyme(phonemes: [Phoneme(sound: .palm, stress: .primaryStress)]), index: 123)
+        #expect(rhymeIndex.description == "(123, ˈɑː, unused)")
     }
     
 }

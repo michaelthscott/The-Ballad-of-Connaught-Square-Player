@@ -19,49 +19,62 @@ enum Articulation {
     case vowel
 }
 
-// https://en.wikipedia.org/wiki/ARPABET
+// The sounds are Britfone's, a British English (Standard Southern British) pronunciation dictionary:
+// https://github.com/JoseLlarena/Britfone
+// The vowels are named after John Wells's lexical sets, the words that are commonly used to identify them.
 
-/// An ARPABET representation of a phoneme.
-enum SpeechSound: String, Codable {
-    case AA
-    case AE
-    case AH
-    case AO
-    case AW
-    case AY
-    case B
-    case CH
-    case D
-    case DH
-    case EH
-    case ER
-    case EY
-    case F
-    case G
-    case HH
-    case IH
-    case IY
-    case JH
-    case K
-    case L
-    case M
-    case N
-    case NG
-    case OW
-    case OY
-    case P
-    case R
-    case S
-    case SH
-    case T
-    case TH
-    case UH
-    case UW
-    case V
-    case W
-    case Y
-    case Z
-    case ZH
+/// A phoneme's sound, whose raw value is its International Phonetic Alphabet (IPA) symbol.
+enum SpeechSound: String, CaseIterable, Codable {
+    // Short vowels.
+    case kit = "ɪ"
+    case dress = "ɛ"
+    case trap = "æ"
+    case strut = "ɐ"
+    case lot = "ɒ"
+    case foot = "ʊ"
+    // Long vowels.
+    case fleece = "iː"
+    case goose = "uː"
+    case nurse = "ɜː"
+    case thought = "ɔː"
+    case palm = "ɑː"
+    // Diphthongs.
+    case face = "eɪ"
+    case price = "aɪ"
+    case choice = "ɔɪ"
+    case goat = "əʊ"
+    case mouth = "aʊ"
+    case near = "ɪə"
+    case square = "ɛə"
+    case cure = "ʊə"
+    // Weak vowels.
+    case comma = "ə"
+    case happy = "i"
+    // Consonants.
+    case b = "b"
+    case ch = "tʃ"
+    case d = "d"
+    case dh = "ð"
+    case f = "f"
+    case g = "ɡ"
+    case h = "h"
+    case jh = "dʒ"
+    case k = "k"
+    case l = "l"
+    case m = "m"
+    case n = "n"
+    case ng = "ŋ"
+    case p = "p"
+    case r = "ɹ"
+    case s = "s"
+    case sh = "ʃ"
+    case t = "t"
+    case th = "θ"
+    case v = "v"
+    case w = "w"
+    case y = "j"
+    case z = "z"
+    case zh = "ʒ"
 }
 
 /// The types of stress used in a phoneme.
@@ -69,100 +82,54 @@ enum LexicalStress: Int, Codable {
     case noStress
     case primaryStress
     case secondaryStress
+
+    /// The IPA mark written before a stressed vowel, or `nil` if the vowel is unstressed.
+    var mark: Character? {
+        switch self {
+        case .noStress:
+            return nil
+        case .primaryStress:
+            return "ˈ"
+        case .secondaryStress:
+            return "ˌ"
+        }
+    }
 }
 
 /// A unit of speech.
 struct Phoneme {
     static func articulation(for sound: SpeechSound) -> Articulation {
         switch sound {
-        case .AA:
+        case .kit, .dress, .trap, .strut, .lot, .foot,
+             .fleece, .goose, .nurse, .thought, .palm,
+             .face, .price, .choice, .goat, .mouth, .near, .square, .cure,
+             .comma, .happy:
             return .vowel
-        case .AE:
-            return .vowel
-        case .AH:
-            return .vowel
-        case .AO:
-            return .vowel
-        case .AW:
-            return .vowel
-        case .AY:
-            return .vowel
-        case .B:
+        case .b, .d, .g, .k, .p, .t:
             return .stop
-        case .CH:
+        case .ch, .jh:
             return .affricate
-        case .D:
-            return .stop
-        case .DH:
+        case .dh, .f, .s, .sh, .th, .v, .z, .zh:
             return .fricative
-        case .EH:
-            return .vowel
-        case .ER:
-            return .vowel
-        case .EY:
-            return .vowel
-        case .F:
-            return .fricative
-        case .G:
-            return .stop
-        case .HH:
+        case .h:
             return .aspirate
-        case .IH:
-            return .vowel
-        case .IY:
-            return .vowel
-        case .JH:
-            return .affricate
-        case .K:
-            return .stop
-        case .L:
+        case .l, .r:
             return .liquid
-        case .M:
+        case .m, .n, .ng:
             return .nasal
-        case .N:
-            return .nasal
-        case .NG:
-            return .nasal
-        case .OW:
-            return .vowel
-        case .OY:
-            return .vowel
-        case .P:
-            return .stop
-        case .R:
-            return .liquid
-        case .S:
-            return .fricative
-        case .SH:
-            return .fricative
-        case .T:
-            return .stop
-        case .TH:
-            return .fricative
-        case .UH:
-            return .vowel
-        case .UW:
-            return .vowel
-        case .V:
-            return .fricative
-        case .W:
+        case .w, .y:
             return .semivowel
-        case .Y:
-            return .semivowel
-        case .Z:
-            return .fricative
-        case .ZH:
-            return .fricative
         }
     }
 
     let sound: SpeechSound
+    /// The stress of a vowel, which is `noStress` unless it's given, or `nil` for a consonant.
     let stress: LexicalStress?
 
     init(sound: SpeechSound, stress: LexicalStress? = nil) {
         self.sound = sound
         if Phoneme.articulation(for: sound) == .vowel {
-            self.stress = stress
+            self.stress = stress ?? .noStress
         } else {
             self.stress = nil
         }
@@ -179,106 +146,25 @@ struct Phoneme {
     var isConsonant: Bool {
         return !isVowel
     }
-    
+
+    /// The phoneme's IPA symbol, without its stress.
     var ipa: String {
-        switch sound {
-        case .AA:
-            return "ɑ"
-        case .AE:
-            return "æ"
-        case .AH:
-            return "ʌ"
-        case .AO:
-            return "ɔ"
-        case .AW:
-            return "aʊ"
-        case .AY:
-            return "aɪ"
-        case .B:
-            return "b"
-        case .CH:
-            return "ʧ"
-        case .D:
-            return "d"
-        case .DH:
-            return "ð"
-        case .EH:
-            return "ɛ"
-        case .ER:
-            return "ər"
-        case .EY:
-            return "e"
-        case .F:
-            return "f"
-        case .G:
-            return "g"
-        case .HH:
-            return "h"
-        case .IH:
-            return "ɪ"
-        case .IY:
-            return "i"
-        case .JH:
-            return "ʤ"
-        case .K:
-            return "k"
-        case .L:
-            return "l"
-        case .M:
-            return "m"
-        case .N:
-            return "n"
-        case .NG:
-            return "ŋ"
-        case .OW:
-            return "oʊ"
-        case .OY:
-            return "ɔɪ"
-        case .P:
-            return "p"
-        case .R:
-            return "ɹ"
-        case .S:
-            return "s"
-        case .SH:
-            return "ʃ"
-        case .T:
-            return "t"
-        case .TH:
-            return "θ"
-        case .UH:
-            return "ʊ"
-        case .UW:
-            return "u"
-        case .V:
-            return "v"
-        case .W:
-            return "w"
-        case .Y:
-            return "j"
-        case .Z:
-            return "z"
-        case .ZH:
-            return "ʒ"
-        }
+        sound.rawValue
     }
 }
 
-// MARK: - ARPABET notation
+// MARK: - IPA notation
 extension Phoneme {
-    /// Creates a phoneme from its ARPABET notation, as written by cmudict, e.g. "AA1" or "CH".
-    /// A vowel's stress is the digit after its sound, and a vowel without a digit has no stress.
+    /// Creates a phoneme from its IPA notation, as Britfone writes it, e.g. "ˈiː" or "tʃ".
+    /// A stressed vowel has its stress mark in front of it, and a vowel without one is unstressed.
     /// - Parameter notation: The phoneme's notation.
-    /// - Returns: `nil` if the sound or stress is unknown, or a consonant is stressed.
+    /// - Returns: `nil` if the sound is unknown, or a consonant is stressed.
     init?(notation: String) {
         var sound = Substring(notation)
         var stress: LexicalStress?
-        if let last = notation.last, last.isASCII, let digit = last.wholeNumberValue {
-            guard let lexicalStress = LexicalStress(rawValue: digit) else {
-                return nil
-            }
+        if let first = sound.first, let lexicalStress = [LexicalStress.primaryStress, .secondaryStress].first(where: { $0.mark == first }) {
             stress = lexicalStress
-            sound = sound.dropLast()
+            sound = sound.dropFirst()
         }
         guard let speechSound = SpeechSound(rawValue: String(sound)),
               stress == nil || Phoneme.articulation(for: speechSound) == .vowel else {
@@ -290,13 +176,13 @@ extension Phoneme {
 
 // MARK: - Codable
 extension Phoneme: Codable {
-    /// Encodes the phoneme as its ARPABET notation, e.g. "AA1".
+    /// Encodes the phoneme as its IPA notation, e.g. "ˈiː".
     func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(description)
     }
 
-    /// Decodes the phoneme from its ARPABET notation, e.g. "AA1".
+    /// Decodes the phoneme from its IPA notation, e.g. "ˈiː".
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let notation = try container.decode(String.self)
@@ -315,11 +201,11 @@ extension Phoneme: Hashable {}
 
 // MARK: - CustomStringConvertible
 extension Phoneme: CustomStringConvertible {
+    /// The phoneme's IPA notation, with the stress mark of a stressed vowel in front of it, e.g. "ˈiː".
     var description: String {
-        var string = sound.rawValue
-        if let stress = stress {
-            string += String(stress.rawValue)
+        guard let mark = stress?.mark else {
+            return sound.rawValue
         }
-        return string
+        return String(mark) + sound.rawValue
     }
 }

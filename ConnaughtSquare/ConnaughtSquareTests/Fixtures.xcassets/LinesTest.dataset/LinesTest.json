@@ -11,7 +11,8 @@
       "Pronoun",
       "Pronoun",
       "Verb"
-    ]
+    ],
+    "lastWord" : "w ˈɒ z"
   },
   {
     "parts" : [
@@ -29,7 +30,8 @@
       "Verb",
       "Preposition",
       "Number"
-    ]
+    ],
+    "lastWord" : "θ ˈɜː t i"
   },
   {
     "parts" : [
@@ -45,7 +47,8 @@
       "Verb",
       "Adjective",
       "Noun"
-    ]
+    ],
+    "lastWord" : "ˈɛ n ɪ w ˌeɪ"
   },
   {
     "parts" : [
@@ -61,7 +64,8 @@
       "Pronoun",
       "Preposition",
       "Pronoun"
-    ]
+    ],
+    "lastWord" : "j ˈuː"
   },
   {
     "parts" : [
@@ -81,7 +85,8 @@
       "Preposition",
       "Determiner",
       "Adjective"
-    ]
+    ],
+    "lastWord" : "f ˈɜː s t"
   },
   {
     "parts" : [
@@ -95,7 +100,8 @@
       "Number",
       "Noun",
       "Number"
-    ]
+    ],
+    "lastWord" : "s ˈɛ v ə n"
   },
   {
     "parts" : [
@@ -107,7 +113,8 @@
       "Verb",
       "Determiner",
       "Verb"
-    ]
+    ],
+    "lastWord" : "k ˈɐ m ɪ ŋ"
   },
   {
     "parts" : [
@@ -119,7 +126,8 @@
       "Preposition",
       "Pronoun",
       "Verb"
-    ]
+    ],
+    "lastWord" : "w ˈɜː"
   },
   {
     "parts" : [
@@ -132,7 +140,8 @@
       "Pronoun",
       "Verb",
       "Determiner"
-    ]
+    ],
+    "lastWord" : "ð ˈæ t"
   },
   {
     "parts" : [
@@ -144,6 +153,7 @@
       "Interjection",
       "Pronoun",
       "Verb"
-    ]
+    ],
+    "lastWord" : "d ˈuː"
   }
 ]

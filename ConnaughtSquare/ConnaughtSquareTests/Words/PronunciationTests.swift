@@ -14,34 +14,40 @@ import UIKit
 #endif
 @testable import ConnaughtSquare
 
+/// The pronunciations are Britfone's.
 final class PronunciationTests {
-	var lexicon: Lexicon!
-	
-	init() throws {
-		lexicon = Lexicon.shared
-	}
-	
-	deinit {
-		lexicon = nil
-	}
-	
-    @Test func testDescription() {
-        #expect(lexicon.word("AGREEMENTS")?.pronunciation.description == "[AH0, G, R, IY1, M, AH0, N, T, S]")
-    }
-    
-    @Test func testEncode() throws {
-        let p = Pronunciation(phonemes: [Phoneme(sound: .AA, stress: .primaryStress), Phoneme(sound: .CH)])
-        let data = try JSONEncoder().encode(p)
-        #expect(String(decoding: data, as: UTF8.self) == #""AA1 CH""#)
+    /// The pronunciation written in IPA notation.
+    func pronunciation(_ notation: String) throws -> Pronunciation {
+        try #require(Pronunciation(notation: notation))
     }
 
-    @Test func testDecodeNotation() throws {
-        let p = try JSONDecoder().decode(Pronunciation.self, from: Data(#""S L IY1 P""#.utf8))
-        #expect(p == Pronunciation(phonemes: [Phoneme(sound: .S), Phoneme(sound: .L), Phoneme(sound: .IY, stress: .primaryStress), Phoneme(sound: .P)]))
+    @Test func testDescription() throws {
+        #expect(try pronunciation("ə ɡ ɹ ˈiː m ə n t s").description == "[ə, ɡ, ɹ, ˈiː, m, ə, n, t, s]")
+    }
+
+    @Test func testNotation() {
+        #expect(Pronunciation(notation: "s l ˈiː p") == Pronunciation(phonemes: [Phoneme(sound: .s), Phoneme(sound: .l), Phoneme(sound: .fleece, stress: .primaryStress), Phoneme(sound: .p)]))
     }
 
     /// A pronunciation needs at least one phoneme, and every one must be valid.
-    @Test(arguments: [#""""#, #"" ""#, #""S L IY1 X""#, #""S L1 IY1 P""#])
+    @Test(arguments: ["", " ", "s l ˈiː x", "s ˈl ˈiː p", "S L IY1 P"])
+    func testInvalidNotation(notation: String) {
+        #expect(Pronunciation(notation: notation) == nil)
+    }
+
+    @Test func testEncode() throws {
+        let p = Pronunciation(phonemes: [Phoneme(sound: .palm, stress: .primaryStress), Phoneme(sound: .ch)])
+        let data = try JSONEncoder().encode(p)
+        #expect(String(decoding: data, as: UTF8.self) == #""ˈɑː tʃ""#)
+    }
+
+    @Test func testDecodeNotation() throws {
+        let p = try JSONDecoder().decode(Pronunciation.self, from: Data(#""s l ˈiː p""#.utf8))
+        #expect(p == Pronunciation(phonemes: [Phoneme(sound: .s), Phoneme(sound: .l), Phoneme(sound: .fleece, stress: .primaryStress), Phoneme(sound: .p)]))
+    }
+
+    /// A pronunciation needs at least one phoneme, and every one must be valid.
+    @Test(arguments: [#""""#, #"" ""#, #""s l ˈiː x""#, #""s ˈl ˈiː p""#])
     func testDecodeInvalidNotation(json: String) {
         #expect(throws: DecodingError.self) {
             try JSONDecoder().decode(Pronunciation.self, from: Data(json.utf8))
@@ -56,17 +62,18 @@ final class PronunciationTests {
         }
         let decoder = JSONDecoder()
         do {
+            // "ɪ n k w ˈaɪ ə ɹ i z", inquiries.
             let pronuciation = try decoder.decode(Pronunciation.self, from: asset.data)
             // Update if the asset changes.
-            #expect(pronuciation.phonemes.count == 8)
+            #expect(pronuciation.phonemes.count == 9)
             if let first = pronuciation.phonemes.first {
-                #expect(first.sound == .IH)
-                #expect(first.stress == .primaryStress)
+                #expect(first.sound == .kit)
+                #expect(first.stress == .noStress)
             } else {
                 Issue.record("failed to get first phoneme")
             }
             if let last = pronuciation.phonemes.last {
-                #expect(last.sound == .Z)
+                #expect(last.sound == .z)
             } else {
                 Issue.record("failed to get last phoneme")
             }
@@ -76,22 +83,22 @@ final class PronunciationTests {
     }
 
     @Test func testEquatable() {
-        let p1 = Pronunciation(phonemes: [Phoneme(sound: .AA, stress: .primaryStress)])
-        let p2 = Pronunciation(phonemes: [Phoneme(sound: .CH)])
+        let p1 = Pronunciation(phonemes: [Phoneme(sound: .palm, stress: .primaryStress)])
+        let p2 = Pronunciation(phonemes: [Phoneme(sound: .ch)])
         #expect(p1 == p1)
         #expect(p2 == p2)
         #expect(p1 != p2)
     }
 
     // TODO: Need to test word with longer sequences of vowels and consonants.
-                
+
     @Test func testIsLegalOnset() {
-        let array = [Phoneme(sound: .B), Phoneme(sound: .L), Phoneme(sound: .W)]
+        let array = [Phoneme(sound: .b), Phoneme(sound: .l), Phoneme(sound: .w)]
         #expect(array[...].isLegalOnset())
     }
-    
+
     @Test func testCodable() {
-        let pronunciation = Pronunciation(phonemes: [Phoneme(sound: .S), Phoneme(sound: .L), Phoneme(sound: .IY, stress: .primaryStress), Phoneme(sound: .P)])
+        let pronunciation = Pronunciation(phonemes: [Phoneme(sound: .s), Phoneme(sound: .l), Phoneme(sound: .fleece, stress: .primaryStress), Phoneme(sound: .p)])
         let encoder = JSONEncoder()
         guard let data = try? encoder.encode(pronunciation) else {
             Issue.record("Failed to encode")
@@ -104,47 +111,44 @@ final class PronunciationTests {
         }
         #expect(pronunciation == copy)
     }
-	
-    @Test func testSyllableSegments() {
-		var word: Word
-		word = lexicon.word("EVENTUALLY")!
-        #expect("\(word.pronunciation.syllableSegments)" == "[N[IH0], O[V], N[EH1], C[N], O[CH], N[AH0], O[W], N[AH0], O[L], N[IY0]]")
-		word = lexicon.word("EXCEPTIONALLY")!
-        #expect("\(word.pronunciation.syllableSegments)" == "[N[IH0], C[K], O[S], N[EH1], O[P, SH], N[AH0], O[N], N[AH0], O[L], N[IY0]]")
-		word = lexicon.word("INVESTIGATING")!
-        #expect("\(word.pronunciation.syllableSegments)" == "[N[IH2], C[N], O[V], N[EH1], O[S, T], N[AH0], O[G], N[EY2], O[T], N[IH0], C[NG]]")
-		word = lexicon.word("INVESTIGATOR")!
-        #expect("\(word.pronunciation.syllableSegments)" == "[N[IH2], C[N], O[V], N[EH1], O[S, T], N[AH0], O[G], N[EY2], O[T], N[ER0]]")
-		word = lexicon.word("OCCASIONALLY")!
-        #expect("\(word.pronunciation.syllableSegments)" == "[N[AO0], O[K], N[EY1], O[ZH], N[AH0], O[N], N[AH0], O[L], N[IY2]]")
-		word = lexicon.word("UNFORTUNATELY")!
-        #expect("\(word.pronunciation.syllableSegments)" == "[N[AH0], C[N], O[F], N[AO1], C[R], O[CH], N[AH0], O[N], N[AH0], O[T, L], N[IY0]]")
-	}
-	
-    @Test func testSyllables() {
-		var word: Word
-		word = lexicon.word("EVENTUALLY")!
-        #expect("\(word.pronunciation.syllables)" == "[IH0, V-EH1-N, CH-AH0, W-AH0, L-IY0]")
-		word = lexicon.word("EXCEPTIONALLY")!
-        #expect("\(word.pronunciation.syllables)" == "[IH0-K, S-EH1, PSH-AH0, N-AH0, L-IY0]")
-		word = lexicon.word("INVESTIGATING")!
-        #expect("\(word.pronunciation.syllables)" == "[IH2-N, V-EH1, ST-AH0, G-EY2, T-IH0-NG]")
-		word = lexicon.word("INVESTIGATOR")!
-        #expect("\(word.pronunciation.syllables)" == "[IH2-N, V-EH1, ST-AH0, G-EY2, T-ER0]")
-		word = lexicon.word("OCCASIONALLY")!
-        #expect("\(word.pronunciation.syllables)" == "[AO0, K-EY1, ZH-AH0, N-AH0, L-IY2]")
-		word = lexicon.word("UNFORTUNATELY")!
-        #expect("\(word.pronunciation.syllables)" == "[AH0-N, F-AO1-R, CH-AH0, N-AH0, TL-IY0]")
-	}
+
+    @Test func testSyllableSegments() throws {
+        // eventually
+        #expect("\(try pronunciation("ɪ v ˈɛ n tʃ ʊə l i").syllableSegments)" == "[N[ɪ], O[v], N[ˈɛ], C[n], O[tʃ], N[ʊə], O[l], N[i]]")
+        // exceptionally
+        #expect("\(try pronunciation("ɪ k s ˈɛ p ʃ n ə l i").syllableSegments)" == "[N[ɪ], C[k], O[s], N[ˈɛ], C[p], O[ʃ, n], N[ə], O[l], N[i]]")
+        // investigating
+        #expect("\(try pronunciation("ɪ n v ˈɛ s t ɪ ɡ ˌeɪ t ɪ ŋ").syllableSegments)" == "[N[ɪ], C[n], O[v], N[ˈɛ], O[s, t], N[ɪ], O[ɡ], N[ˌeɪ], O[t], N[ɪ], C[ŋ]]")
+        // investigator
+        #expect("\(try pronunciation("ɪ n v ˈɛ s t ɪ ɡ ˌeɪ t ə").syllableSegments)" == "[N[ɪ], C[n], O[v], N[ˈɛ], O[s, t], N[ɪ], O[ɡ], N[ˌeɪ], O[t], N[ə]]")
+        // occasionally
+        #expect("\(try pronunciation("ə k ˈeɪ ʒ n ə l i").syllableSegments)" == "[N[ə], O[k], N[ˈeɪ], C[ʒ], O[n], N[ə], O[l], N[i]]")
+        // unfortunately
+        #expect("\(try pronunciation("ɐ n f ˈɔː tʃ ə n ɪ t l i").syllableSegments)" == "[N[ɐ], C[n], O[f], N[ˈɔː], O[tʃ], N[ə], O[n], N[ɪ], O[t, l], N[i]]")
+    }
+
+    @Test func testSyllables() throws {
+        // eventually
+        #expect("\(try pronunciation("ɪ v ˈɛ n tʃ ʊə l i").syllables)" == "[ɪ, v-ˈɛ-n, tʃ-ʊə, l-i]")
+        // exceptionally
+        #expect("\(try pronunciation("ɪ k s ˈɛ p ʃ n ə l i").syllables)" == "[ɪ-k, s-ˈɛ-p, ʃn-ə, l-i]")
+        // investigating
+        #expect("\(try pronunciation("ɪ n v ˈɛ s t ɪ ɡ ˌeɪ t ɪ ŋ").syllables)" == "[ɪ-n, v-ˈɛ, st-ɪ, ɡ-ˌeɪ, t-ɪ-ŋ]")
+        // investigator
+        #expect("\(try pronunciation("ɪ n v ˈɛ s t ɪ ɡ ˌeɪ t ə").syllables)" == "[ɪ-n, v-ˈɛ, st-ɪ, ɡ-ˌeɪ, t-ə]")
+        // occasionally
+        #expect("\(try pronunciation("ə k ˈeɪ ʒ n ə l i").syllables)" == "[ə, k-ˈeɪ-ʒ, n-ə, l-i]")
+        // unfortunately
+        #expect("\(try pronunciation("ɐ n f ˈɔː tʃ ə n ɪ t l i").syllables)" == "[ɐ-n, f-ˈɔː, tʃ-ə, n-ɪ, tl-i]")
+    }
 
     /// Vowels with no consonants between them belong to separate syllables.
-    @Test func testSyllablesOfAdjacentVowels() {
-        #expect("\(lexicon.word("BEING")!.pronunciation.syllables)" == "[B-IY1, IH0-NG]")
-        #expect("\(lexicon.word("AREA")!.pronunciation.syllables)" == "[EH1, R-IY0, AH0]")
-        #expect("\(lexicon.word("APPRECIATE")!.pronunciation.syllables)" == "[AH0, PR-IY1, SH-IY0, EY2-T]")
-        // A coda followed directly by a vowel, with no legal onset between them.
-        let singer = Pronunciation(phonemes: [Phoneme(sound: .S), Phoneme(sound: .IH, stress: .primaryStress), Phoneme(sound: .NG), Phoneme(sound: .ER, stress: .noStress)])
-        #expect("\(singer.syllables)" == "[S-IH1-NG, ER0]")
-	}
+    @Test func testSyllablesOfAdjacentVowels() throws {
+        // being, area, appreciate
+        #expect("\(try pronunciation("b ˈiː ɪ ŋ").syllables)" == "[b-ˈiː, ɪ-ŋ]")
+        #expect("\(try pronunciation("ˈɛə ɹ ɪə").syllables)" == "[ˈɛə, ɹ-ɪə]")
+        #expect("\(try pronunciation("ə p ɹ ˈiː ʃ ɪ ˌeɪ t").syllables)" == "[ə, pɹ-ˈiː, ʃ-ɪ, ˌeɪ-t]")
+        // A coda followed directly by a vowel, with no legal onset between them: singer.
+        #expect("\(try pronunciation("s ˈɪ ŋ ə").syllables)" == "[s-ˈɪ-ŋ, ə]")
+    }
 }
-

@@ -9,30 +9,25 @@ import Foundation
 import Testing
 @testable import ConnaughtSquare
 
-final class SyllableTests {
-	var lexicon: Lexicon!
-	
-	init() {
-		lexicon = Lexicon(name: "Lexicon", bundle: Bundle(for: Lexicon.self))
-	}
-	
-	deinit {
-		lexicon = nil
-	}
-	
-    @Test func testInit() {
-        #expect(lexicon.word("MAN")?.finalSyllable?.ipa == "mæn")
+struct SyllableTests {
+    /// The final syllable of "man", "m ˈæ n".
+    func man() throws -> Syllable {
+        try #require(Pronunciation(notation: "m ˈæ n")?.syllables.last)
     }
 
-    @Test func testDescription() {
-        #expect(lexicon.word("MAN")?.finalSyllable?.description == "M-AE1-N")
+    @Test func testInit() throws {
+        #expect(try man().ipa == "mæn")
     }
-    
-    @Test func testRhyme() {
-        #expect(lexicon.word("MAN")?.finalSyllable?.rhyme == Rhyme(phonemes: [Phoneme(sound: .AE, stress: .primaryStress), Phoneme(sound: .N)]))
+
+    @Test func testDescription() throws {
+        #expect(try man().description == "m-ˈæ-n")
     }
-	
-    @Test func testIsStressed() {
-        #expect(lexicon.word("MAN")?.finalSyllable?.isStressed ?? false)
-	}
+
+    @Test func testRhyme() throws {
+        #expect(try man().rhyme == Rhyme(phonemes: [Phoneme(sound: .trap, stress: .primaryStress), Phoneme(sound: .n)]))
+    }
+
+    @Test func testIsStressed() throws {
+        #expect(try man().isStressed)
+    }
 }

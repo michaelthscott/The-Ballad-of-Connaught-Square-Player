@@ -15,10 +15,11 @@ that recite it.
 
 ### Arranging the words
 
-Each ``Line`` of the ballad is made of one or more ``Part``s, and each part carries the
-pronunciations of its words, taken from the ``Lexicon``. When the lines were prepared, the
+Each ``Line`` of the ballad is made of one or more ``Part``s. When the lines were prepared, the
 ``LinguisticTagger`` tagged every word by its lexical class, such as noun, verb or personal name,
-and the tags are stored with the lines.
+and the tags are stored with the lines. So is the ``Pronunciation`` of each line's last word, in
+IPA, which is all that's needed to find its rhymes. Most were taken from Britfone, a British
+English pronunciation dictionary, by `scripts/last-word-pronunciations`.
 
 The ``Ballad`` orders its lines in two passes. First it sorts them by their tags, following the
 ``LinguisticTagOrder``, which counts the lines' tags and initially lists the most frequent first. Then it picks lines
@@ -110,7 +111,7 @@ against each other and against the music.
 - ``Stanza``
 - ``Line``
 - ``Part``
-- ``Lexicon``
+- ``Pronunciation``
 - ``LinguisticTagger``
 - ``LinguisticTagOrder``
 - ``Rhyme``

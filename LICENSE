@@ -25,8 +25,8 @@ SOFTWARE.
 This license does not cover the following third-party material, which is
 distributed under its own terms as set out in THIRD_PARTY_NOTICES.md:
 
-- ConnaughtSquare/ConnaughtSquare/Assets.xcassets/Lexicon.dataset/Lexicon.json,
-  derived from the CMU Pronouncing Dictionary.
+- The pronunciations of the lines' last words ("lastWord" in Lines.json,
+  LinesPreview.json and the test fixtures), mostly taken from Britfone.
 - ConnaughtSquare/ConnaughtSquare/GeneralUser GS MuseScore v1.442.sf2,
   the GeneralUser GS SoundFont bank by S. Christian Collins.
 

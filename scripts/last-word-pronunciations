@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Fills in the pronunciation of each line's last word, which the app uses to find rhymes.
+
+Usage:
+    scripts/last-word-pronunciations draft BRITFONE_CSV [TSV]
+    scripts/last-word-pronunciations apply [TSV] [--replace]
+    scripts/last-word-pronunciations check
+
+Each line in the line files below stores the pronunciation of its last word under "lastWord", in
+IPA: phonemes separated by spaces, with a stress mark on each stressed vowel, e.g. "ɹ ˈeɪ n b ˌəʊ".
+This is the notation of Britfone (https://github.com/JoseLlarena/Britfone), a British English
+pronunciation dictionary under the MIT License, except that "g" is written "ɡ", as in strict IPA.
+
+draft    Lists every distinct last word in TSV (last-words.tsv by default), one per row, with its
+         pronunciation: the one a line already stores, otherwise Britfone's. Download
+         britfone.main.3.0.1.csv from Britfone and pass its path; it isn't kept in the repository.
+         A word's status is "ok" when it has one pronunciation, "choose" when Britfone has several,
+         which are listed for you to pick from, and "missing" when you need to write one. Running
+         draft again keeps the pronunciations already in TSV.
+apply    Stores TSV's pronunciations in the lines that don't have one yet, or in every line with
+         --replace. Where one word is said differently in different lines, edit those lines'
+         "lastWord" by hand afterwards, as apply only replaces them with --replace.
+check    Validates every stored pronunciation and lists the lines without one.
+
+Words are found as Line.lastWord finds them: the last run of characters after a space or tab,
+without the punctuation at either end. A line without a pronunciation never rhymes.
+"""
+
+# The Python that comes with macOS is older, so annotations are left unevaluated.
+from __future__ import annotations
+
+import csv
+import json
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PROJECT_DIR = ROOT / "ConnaughtSquare"
+LINE_FILES = [
+    PROJECT_DIR / "ConnaughtSquare" / "Assets.xcassets" / "Lines.dataset" / "Lines.json",
+    PROJECT_DIR / "Previews" / "Assets.xcassets" / "LinesPreview.dataset" / "LinesPreview.json",
+    PROJECT_DIR / "ConnaughtSquareTests" / "Fixtures.xcassets" / "LinesTest.dataset" / "LinesTest.json",
+    PROJECT_DIR / "ConnaughtSquareTests" / "Fixtures.xcassets" / "LineTest.dataset" / "LineTest.json",
+]
+DEFAULT_TSV = Path("last-words.tsv")
+KEY = "lastWord"
+
+# Britfone's phonemes, as SpeechSound in Phoneme.swift has them.
+VOWELS = {
+    "iː", "ɪ", "ɛ", "æ", "ɐ", "ɒ", "ʊ", "uː", "ɜː", "ɔː", "ɑː",
+    "eɪ", "aɪ", "ɔɪ", "əʊ", "aʊ", "ɪə", "ɛə", "ʊə", "ə", "i",
+}
+CONSONANTS = {
+    "b", "d", "f", "ɡ", "h", "j", "k", "l", "m", "n", "p", "s", "t", "v", "w", "z",
+    "tʃ", "dʒ", "ʃ", "ʒ", "θ", "ð", "ŋ", "ɹ",
+}
+PRIMARY = "ˈ"
+SECONDARY = "ˌ"
+
+
+def fail(message: str) -> None:
+    sys.exit(f"last-word-pronunciations: {message}")
+
+
+# MARK: - Words
+
+
+def is_punctuation(character: str) -> bool:
+    """Whether the character is in CharacterSet.punctuationCharacters, the Unicode P categories."""
+    return unicodedata.category(character).startswith("P")
+
+
+def is_whitespace(character: str) -> bool:
+    """Whether the character is in CharacterSet.whitespaces: tab and the Unicode Zs category."""
+    return character == "\t" or unicodedata.category(character) == "Zs"
+
+
+def last_word(line: dict) -> str:
+    """The line's last word, as Line.lastWord finds it: its string is the parts joined with spaces."""
+    string = " ".join(part["string"] for part in line["parts"])
+    word = string
+    for index in range(len(word) - 1, -1, -1):
+        if is_whitespace(word[index]):
+            word = word[index + 1:]
+            break
+    start, end = 0, len(word)
+    while start < end and is_punctuation(word[start]):
+        start += 1
+    while end > start and is_punctuation(word[end - 1]):
+        end -= 1
+    return word[start:end]
+
+
+def key(word: str) -> str:
+    """The word as Britfone writes its headwords: uppercase, with a straight apostrophe."""
+    return word.replace("’", "'").upper()
+
+
+# MARK: - Pronunciations
+
+
+def normalised(pronunciation: str) -> str:
+    """The pronunciation in strict IPA: "g" is written "ɡ", and phonemes are separated by one space."""
+    return " ".join(pronunciation.replace("g", "ɡ").split())
+
+
+def problems(pronunciation: str) -> list[str]:
+    """What's wrong with the pronunciation, if anything."""
+    found = []
+    tokens = pronunciation.split(" ")
+    if not pronunciation or any(not token for token in tokens):
+        return ["it has no phonemes, or more than one space between two of them"]
+    for token in tokens:
+        sound = token.lstrip(PRIMARY + SECONDARY)
+        if len(token) - len(sound) > 1:
+            found.append(f"\"{token}\" has more than one stress mark")
+        if sound in VOWELS:
+            continue
+        if sound in CONSONANTS:
+            if sound != token:
+                found.append(f"\"{token}\" is a stressed consonant")
+            continue
+        found.append(f"\"{token}\" isn't a phoneme")
+    # A weak form, such as "ð ə" in a line that trails off with "the…", has no primary stress.
+    primaries = sum(token.startswith(PRIMARY) for token in tokens)
+    if primaries > 1:
+        found.append(f"it has {primaries} primary stresses rather than 1")
+    if not any(token.lstrip(PRIMARY + SECONDARY) in VOWELS for token in tokens):
+        found.append("it has no vowel, so it has no syllable")
+    return found
+
+
+def britfone(path: Path) -> dict[str, list[str]]:
+    """Britfone's pronunciations of each headword, in strict IPA, in its order."""
+    entries: dict[str, list[str]] = {}
+    with path.open(encoding="utf-8") as file:
+        for number, row in enumerate(csv.reader(file, skipinitialspace=True), start=1):
+            if not row:
+                continue
+            if len(row) != 2:
+                fail(f"{path}:{number} isn't a headword and a pronunciation")
+            headword = re.sub(r"\(\d+\)$", "", row[0].strip())
+            entries.setdefault(headword, []).append(normalised(row[1]))
+    return entries
+
+
+# MARK: - Files
+
+
+def load(path: Path) -> list[dict] | dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def lines_in(contents: list[dict] | dict) -> list[dict]:
+    """The lines in a line file, which holds either a list of lines or a single line."""
+    return contents if isinstance(contents, list) else [contents]
+
+
+def save(path: Path, contents: list[dict] | dict) -> None:
+    """Writes the file as Xcode writes JSON, so that only changed lines show in a diff."""
+    text = json.dumps(contents, indent=2, separators=(",", " : "), ensure_ascii=False)
+    path.write_text(text + "\n", encoding="utf-8")
+
+
+def all_lines() -> list[tuple[Path, int, dict]]:
+    """Every line in the line files, with its file and its index there."""
+    found = []
+    for path in LINE_FILES:
+        for index, line in enumerate(lines_in(load(path))):
+            found.append((path, index, line))
+    return found
+
+
+def read_tsv(path: Path) -> dict[str, dict[str, str]]:
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8", newline="") as file:
+        return {row["word"]: row for row in csv.DictReader(file, delimiter="\t")}
+
+
+# MARK: - Commands
+
+
+def draft(britfone_path: Path, tsv: Path) -> None:
+    dictionary = britfone(britfone_path)
+    previous = read_tsv(tsv)
+    counts: dict[str, int] = {}
+    stored: dict[str, set[str]] = {}
+    for _, _, line in all_lines():
+        word = key(last_word(line))
+        if not word:
+            continue
+        counts[word] = counts.get(word, 0) + 1
+        if KEY in line:
+            stored.setdefault(word, set()).add(line[KEY])
+
+    rows = []
+    for word in sorted(counts):
+        options = dictionary.get(word, [])
+        if previous.get(word, {}).get("ipa"):
+            ipa = previous[word]["ipa"]
+        elif len(stored.get(word, set())) == 1:
+            ipa = next(iter(stored[word]))
+        elif len(options) == 1:
+            ipa = options[0]
+        else:
+            ipa = ""
+        if ipa:
+            status = "ok"
+        elif options:
+            status = "choose"
+        else:
+            status = "missing"
+        issues = problems(ipa) if ipa else []
+        if issues:
+            status = "check: " + "; ".join(issues)
+        listed = " | ".join(options) if len(options) > 1 or (options and options[0] != ipa) else ""
+        rows.append({"word": word, "ipa": ipa, "status": status, "lines": counts[word], "britfone": listed})
+
+    with tsv.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=["word", "ipa", "status", "lines", "britfone"], delimiter="\t")
+        writer.writeheader()
+        writer.writerows(rows)
+
+    statuses: dict[str, int] = {}
+    for row in rows:
+        status = row["status"].split(":")[0]
+        statuses[status] = statuses.get(status, 0) + 1
+    summary = ", ".join(f"{count} {status}" for status, count in sorted(statuses.items()))
+    print(f"Wrote {len(rows)} words to {tsv}: {summary}.")
+
+
+def apply(tsv: Path, replace: bool) -> None:
+    rows = read_tsv(tsv)
+    if not rows:
+        fail(f"{tsv} doesn't exist or has no words; run draft first")
+    pronunciations = {}
+    for word, row in rows.items():
+        ipa = normalised(row.get("ipa") or "")
+        if not ipa:
+            continue
+        issues = problems(ipa)
+        if issues:
+            fail(f"the pronunciation of {word}, \"{ipa}\": " + "; ".join(issues))
+        pronunciations[word] = ipa
+
+    changed = 0
+    without: list[str] = []
+    for path in LINE_FILES:
+        contents = load(path)
+        for line in lines_in(contents):
+            word = key(last_word(line))
+            if KEY in line and not replace:
+                continue
+            if word in pronunciations:
+                if line.get(KEY) != pronunciations[word]:
+                    line[KEY] = pronunciations[word]
+                    changed += 1
+            elif word:
+                without.append(word)
+        save(path, contents)
+    print(f"Stored {changed} pronunciations.")
+    if without:
+        words = ", ".join(sorted(set(without)))
+        print(f"{len(without)} lines still have no pronunciation, as these words have none in {tsv}: {words}")
+
+
+def check() -> None:
+    without = []
+    invalid = []
+    for path, index, line in all_lines():
+        word = last_word(line)
+        if KEY not in line:
+            without.append(f"{path.name}[{index}] {word or '(no last word)'}")
+            continue
+        issues = problems(line[KEY])
+        if issues:
+            invalid.append(f"{path.name}[{index}] {word} \"{line[KEY]}\": " + "; ".join(issues))
+    for message in invalid:
+        print(f"invalid: {message}")
+    for message in without:
+        print(f"no pronunciation: {message}")
+    if invalid or without:
+        sys.exit(1)
+    print("Every line has a valid pronunciation of its last word.")
+
+
+def main(arguments: list[str]) -> None:
+    if not arguments or arguments[0] in {"-h", "--help"}:
+        print(__doc__)
+        return
+    command, rest = arguments[0], arguments[1:]
+    if command == "draft" and 1 <= len(rest) <= 2:
+        draft(Path(rest[0]), Path(rest[1]) if len(rest) == 2 else DEFAULT_TSV)
+    elif command == "apply" and len(rest) <= 2:
+        replace = "--replace" in rest
+        paths = [argument for argument in rest if argument != "--replace"]
+        if len(paths) > 1:
+            fail("apply takes one TSV")
+        apply(Path(paths[0]) if paths else DEFAULT_TSV, replace)
+    elif command == "check" and not rest:
+        check()
+    else:
+        fail("unknown command; run with --help for usage")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The lines rhyme by their British pronunciations, mostly taken from the Britfone dictionary, so the ballad's lines are arranged differently. Each line now stores the pronunciation of its last word, in IPA, in place of the lexicon.
+- Settings › Acknowledgements credits Britfone in place of the CMU Pronouncing Dictionary.
+
 ## [1.6.2] - 2026-12-23
 
 ### Fixed

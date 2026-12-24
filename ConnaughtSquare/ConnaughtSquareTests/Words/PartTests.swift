@@ -98,8 +98,8 @@ final class PartTests {
     }
 
     @Test func testDuration() {
-		let words = Lexicon.shared.words
-		let text = words[0..<183].map({ $0.string }).joined(separator: " ")
+		// Speech runs at 183 words a minute.
+		let text = Array(repeating: "word", count: 183).joined(separator: " ")
 		let part = Part(string: text)
 		let seconds = part.duration.components.seconds
 		print(part.duration.components.seconds)

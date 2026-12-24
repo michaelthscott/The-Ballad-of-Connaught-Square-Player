@@ -13,6 +13,8 @@ import PerformanceUtilities
 // The tags are stored with the lines rather than parsed from the string, as the app never tags at runtime:
 // some run destinations lack the tagger's assets, and its results can change between OS versions.
 // The WeightedSet is used to store and provide the tag counts.
+// The pronunciation of the last word is stored with the line too, as it's all that's needed to find its rhymes,
+// and it can be chosen to suit the line, such as a weak "the" when the line trails off.
 
 /// An individual line containing one or more parts.
 @Observable final class Line {
@@ -20,14 +22,18 @@ import PerformanceUtilities
 	/// The parts joined into a single string.
 	let string: String
 	let tags: [LinguisticTag]
+	/// The pronunciation of the last word, or `nil` if the line doesn't rhyme.
+	let lastWordPronunciation: Pronunciation?
 	private let tagCounts: WeightedSet<WeightedLinguisticTag>
 
 	/// Creates a line with one or more parts, tagging the joined string.
-	/// - Parameter parts: The parts of the line.
+	/// - Parameters:
+	///   - parts: The parts of the line.
+	///   - lastWordPronunciation: The pronunciation of the last word, or `nil` if the line doesn't rhyme.
 	/// - Throws: ``LinguisticTaggerError/tagSchemeUnavailable(_:_:)`` when the tag scheme isn't available on this device.
-	convenience init(parts: [Part]) throws {
+	convenience init(parts: [Part], lastWordPronunciation: Pronunciation? = nil) throws {
 		let string = Line.string(joining: parts)
-		self.init(parts: parts, tags: try LinguisticTagger().linguisticTagsArray(string: string))
+		self.init(parts: parts, tags: try LinguisticTagger().linguisticTagsArray(string: string), lastWordPronunciation: lastWordPronunciation)
 	}
 
     /// Creates a line with one or more parts.
@@ -35,10 +41,12 @@ import PerformanceUtilities
     /// - Parameters:
     ///   - parts: The parts of the line.
     ///   - tags: The linguistic tags in the joined parts.
-    init(parts: [Part], tags: [LinguisticTag]) {
+    ///   - lastWordPronunciation: The pronunciation of the last word, or `nil` if the line doesn't rhyme.
+    init(parts: [Part], tags: [LinguisticTag], lastWordPronunciation: Pronunciation? = nil) {
         self.parts = parts
         self.string = Line.string(joining: parts)
         self.tags = tags
+        self.lastWordPronunciation = lastWordPronunciation
 		tagCounts = WeightedSet<WeightedLinguisticTag>(tags.map { WeightedLinguisticTag(rawValue: $0, weight: 1)})
     }
 
@@ -113,12 +121,15 @@ import PerformanceUtilities
         return lastWord.rhyme == rhyme
     }
 
-    /// The last word in the line if there is one.
+    /// The last word in the line, if the line has its pronunciation.
+    /// The word is the last run of characters after a space, without the punctuation at either end,
+    /// as `scripts/last-word-pronunciations` finds it.
     var lastWord: Word? {
-        guard let last = string.components(separatedBy: .whitespaces).last else {
+        guard let pronunciation = lastWordPronunciation,
+              let last = string.components(separatedBy: .whitespaces).last else {
             return nil
         }
-        return Lexicon.shared.word(last.trimmingCharacters(in: .punctuationCharacters))
+        return Word(string: last.trimmingCharacters(in: .punctuationCharacters), pronunciation: pronunciation)
     }
     
     /// The rhyme the line ends with if it is non-empty.
@@ -139,20 +150,24 @@ import PerformanceUtilities
 extension Line: Codable {
     enum CodingKeys: String, CodingKey {
         case parts, tags
+        case lastWordPronunciation = "lastWord"
     }
 
-    /// Encodes the line's parts and tags. The string isn't encoded, as it's the joined parts.
+    /// Encodes the line's parts, tags and the pronunciation of its last word, if it has one.
+    /// The string isn't encoded, as it's the joined parts.
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(parts, forKey: .parts)
         try container.encode(tags.map { $0.name }, forKey: .tags)
+        try container.encodeIfPresent(lastWordPronunciation, forKey: .lastWordPronunciation)
     }
 
     convenience init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let parts = try container.decode([Part].self, forKey: .parts)
         let tags = try container.decode([String].self, forKey: .tags)
-		self.init(parts: parts, tags: tags.map { LinguisticTag(rawValue: NLTag($0)) })
+        let lastWordPronunciation = try container.decodeIfPresent(Pronunciation.self, forKey: .lastWordPronunciation)
+		self.init(parts: parts, tags: tags.map { LinguisticTag(rawValue: NLTag($0)) }, lastWordPronunciation: lastWordPronunciation)
     }
 }
 

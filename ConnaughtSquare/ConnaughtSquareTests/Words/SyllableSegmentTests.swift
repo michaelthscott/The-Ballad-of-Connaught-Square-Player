@@ -12,9 +12,9 @@ import Testing
 struct SyllableSegmentTests {
 
     @Test func testOnset() {
-        let onset = Onset(phonemes: [Phoneme(sound: .S), Phoneme(sound: .T)])
+        let onset = Onset(phonemes: [Phoneme(sound: .s), Phoneme(sound: .t)])
         #expect(onset.phonemesCount == 2)
-        #expect(onset.description == "O[S, T]")
+        #expect(onset.description == "O[s, t]")
     }
 
     @Test func testEmptyOnset() {
@@ -24,15 +24,15 @@ struct SyllableSegmentTests {
     }
 
     @Test func testNucleus() {
-        let nucleus = Nucleus(phoneme: Phoneme(sound: .AE, stress: .primaryStress))
+        let nucleus = Nucleus(phoneme: Phoneme(sound: .trap, stress: .primaryStress))
         #expect(nucleus.phonemesCount == 1)
-        #expect(nucleus.description == "N[AE1]")
+        #expect(nucleus.description == "N[ˈæ]")
     }
 
     @Test func testCoda() {
-        let coda = Coda(phonemes: [Phoneme(sound: .N), Phoneme(sound: .T)])
+        let coda = Coda(phonemes: [Phoneme(sound: .n), Phoneme(sound: .t)])
         #expect(coda.phonemesCount == 2)
-        #expect(coda.description == "C[N, T]")
+        #expect(coda.description == "C[n, t]")
     }
 
     @Test func testEmptyCoda() {
@@ -43,10 +43,10 @@ struct SyllableSegmentTests {
 
     /// The segments combine into the syllable's own description without the segment markers.
     @Test func testSegmentsFormASyllable() {
-        let syllable = Syllable(onset: Onset(phonemes: [Phoneme(sound: .M)]),
-                                nucleus: Nucleus(phoneme: Phoneme(sound: .AE, stress: .primaryStress)),
-                                coda: Coda(phonemes: [Phoneme(sound: .N)]))
-        #expect(syllable.description == "M-AE1-N")
+        let syllable = Syllable(onset: Onset(phonemes: [Phoneme(sound: .m)]),
+                                nucleus: Nucleus(phoneme: Phoneme(sound: .trap, stress: .primaryStress)),
+                                coda: Coda(phonemes: [Phoneme(sound: .n)]))
+        #expect(syllable.description == "m-ˈæ-n")
         #expect(syllable.ipa == "mæn")
     }
 }

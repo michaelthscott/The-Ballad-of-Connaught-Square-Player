@@ -12,6 +12,6 @@ Run `scripts/release VERSION` from the repo root, e.g. `scripts/release 1.5`. It
 
 ## License
 
-The app is released under the [MIT License](LICENSE). It bundles two pieces of third-party material under their own terms: a lexicon derived from the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), and the [GeneralUser GS](https://www.schristiancollins.com/generaluser.php) SoundFont bank by S. Christian Collins, which comes with PerformanceKit. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for their licenses, which the app also shows under Settings › Acknowledgements.
+The app is released under the [MIT License](LICENSE). It bundles two pieces of third-party material under their own terms: the pronunciations of the lines' last words, mostly taken from the [Britfone](https://github.com/JoseLlarena/Britfone) British English pronunciation dictionary, and the [GeneralUser GS](https://www.schristiancollins.com/generaluser.php) SoundFont bank by S. Christian Collins, which comes with PerformanceKit. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for their licenses, which the app also shows under Settings › Acknowledgements.
 
 All rights are reserved on text of The Ballad of Connaught Square (in Lines.json, LinesPreview.json and the test fixtures) or its score (Score.md).

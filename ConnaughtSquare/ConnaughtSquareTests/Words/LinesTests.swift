@@ -41,4 +41,11 @@ final class LinesTests {
         }
         #expect(otherMarks.map { $0.string } == [])
     }
+
+    /// Every line has the pronunciation of its last word, which is what makes it rhyme.
+    /// When a line's last word changes, scripts/last-word-pronunciations fills in its pronunciation.
+    @Test func testEveryLineHasItsLastWordPronunciation() {
+        let withoutPronunciation = lines.filter { $0.lastWord == nil }
+        #expect(withoutPronunciation.map { $0.string } == [])
+    }
 }

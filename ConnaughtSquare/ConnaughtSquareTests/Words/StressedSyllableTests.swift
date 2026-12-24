@@ -10,17 +10,17 @@ import Testing
 
 struct StressedSyllableTests {
     /// The syllable of "man".
-    let man = Syllable(onset: Onset(phonemes: [Phoneme(sound: .M)]),
-                       nucleus: Nucleus(phoneme: Phoneme(sound: .AE, stress: .primaryStress)),
-                       coda: Coda(phonemes: [Phoneme(sound: .N)]))
+    let man = Syllable(onset: Onset(phonemes: [Phoneme(sound: .m)]),
+                       nucleus: Nucleus(phoneme: Phoneme(sound: .trap, stress: .primaryStress)),
+                       coda: Coda(phonemes: [Phoneme(sound: .n)]))
     /// The syllable of "bee".
-    let bee = Syllable(onset: Onset(phonemes: [Phoneme(sound: .B)]),
-                       nucleus: Nucleus(phoneme: Phoneme(sound: .IY, stress: .primaryStress)))
+    let bee = Syllable(onset: Onset(phonemes: [Phoneme(sound: .b)]),
+                       nucleus: Nucleus(phoneme: Phoneme(sound: .fleece, stress: .primaryStress)))
 
     @Test func testDescriptionIsTheSyllableDescription() {
-        #expect(StressedSyllable.final(man).description == "M-AE1-N")
-        #expect(StressedSyllable.penultimate(man).description == "M-AE1-N")
-        #expect(StressedSyllable.antepenultimate(man).description == "M-AE1-N")
+        #expect(StressedSyllable.final(man).description == "m-ˈæ-n")
+        #expect(StressedSyllable.penultimate(man).description == "m-ˈæ-n")
+        #expect(StressedSyllable.antepenultimate(man).description == "m-ˈæ-n")
     }
 
     @Test func testEquatable() {
