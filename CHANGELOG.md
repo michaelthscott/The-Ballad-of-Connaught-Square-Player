@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.7] - 2026-12-24
+
 ### Changed
 
 - The lines rhyme by their British pronunciations, mostly taken from the Britfone dictionary, so the ballad's lines are arranged differently. Each line now stores the pronunciation of its last word, in IPA, in place of the lexicon.
@@ -289,7 +291,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - As a result, `Composer.initialNote` is the most frequent pitch across the tunes rather than the highest, so compositions no longer begin at the ceiling of their range.
 - `TuneTests.testMostFrequentNoteNumber` was missing its `@Test` attribute and never ran.
 
-[Unreleased]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.6.2...HEAD
+[Unreleased]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.7...HEAD
+[1.7]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.6.2...v1.7
 [1.6.2]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.6...v1.6.1
 [1.6]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.5...v1.6
