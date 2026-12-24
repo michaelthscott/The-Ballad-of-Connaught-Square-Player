@@ -47,6 +47,28 @@ final class BalladTests {
         }
     }
         
+    /// The lines are placed ABAB: the second line avoids the first's rhyme, and the third and fourth take the first's and second's rhymes.
+    /// Lines that don't rhyme count as avoiding any rhyme.
+    @Test func testLinesSortedByRhyme() throws {
+        func line(_ string: String, _ lastWord: String?) throws -> Line {
+            let pronunciation = try lastWord.map { try #require(Pronunciation(notation: $0)) }
+            return Line(parts: [Part(string: string)], tags: [.noun], lastWordPronunciation: pronunciation)
+        }
+        // Set the lines after creating the ballad, so that they aren't sorted by tag first.
+        let ballad = Ballad(lines: [])
+        ballad.lines = [
+            try line("cat", "k ˈæ t"),
+            try line("hat", "h ˈæ t"),
+            try line("mat", "m ˈæ t"),
+            try line("dog", "d ˈɒ ɡ"),
+            try line("log", "l ˈɒ ɡ"),
+            try line("hmm", nil)
+        ]
+        #expect(ballad.linesSortedByRhyme().map(\.string) == ["cat", "dog", "hat", "log", "mat", "hmm"])
+        ballad.lines = []
+        #expect(ballad.linesSortedByRhyme().isEmpty)
+    }
+
     @Test func testIsRecited() {
         #expect(ballad.isRecited == false)
 		ballad.isRecited = true

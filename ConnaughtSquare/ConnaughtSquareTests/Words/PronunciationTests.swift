@@ -90,8 +90,6 @@ final class PronunciationTests {
         #expect(p1 != p2)
     }
 
-    // TODO: Need to test word with longer sequences of vowels and consonants.
-
     @Test func testIsLegalOnset() {
         let array = [Phoneme(sound: .b), Phoneme(sound: .l), Phoneme(sound: .w)]
         #expect(array[...].isLegalOnset())
@@ -150,5 +148,29 @@ final class PronunciationTests {
         #expect("\(try pronunciation("ə p ɹ ˈiː ʃ ɪ ˌeɪ t").syllables)" == "[ə, pɹ-ˈiː, ʃ-ɪ, ˌeɪ-t]")
         // A coda followed directly by a vowel, with no legal onset between them: singer.
         #expect("\(try pronunciation("s ˈɪ ŋ ə").syllables)" == "[s-ˈɪ-ŋ, ə]")
+    }
+
+    /// Long runs of consonants at the start, middle and end of a word.
+    @Test func testSyllablesOfLongConsonantClusters() throws {
+        // strengths: a three-consonant onset and a four-consonant coda.
+        #expect("\(try pronunciation("s t ɹ ˈɛ ŋ k θ s").syllableSegments)" == "[O[s, t, ɹ], N[ˈɛ], C[ŋ, k, θ, s]]")
+        #expect("\(try pronunciation("s t ɹ ˈɛ ŋ k θ s").syllables)" == "[stɹ-ˈɛ-ŋkθs]")
+        // extra: the middle cluster splits with the longest legal onset going to the second syllable.
+        #expect("\(try pronunciation("ˈɛ k s t ɹ ə").syllableSegments)" == "[N[ˈɛ], C[k], O[s, t, ɹ], N[ə]]")
+        #expect("\(try pronunciation("ˈɛ k s t ɹ ə").syllables)" == "[ˈɛ-k, stɹ-ə]")
+        // exploits
+        #expect("\(try pronunciation("ˈɛ k s p l ɔɪ t s").syllables)" == "[ˈɛ-k, spl-ɔɪ-ts]")
+        // glimpsed
+        #expect("\(try pronunciation("ɡ l ˈɪ m p s t").syllables)" == "[ɡl-ˈɪ-mpst]")
+    }
+
+    /// A word with no vowel, such as "hmm", has no syllables, so it has no rhyme and its line doesn't rhyme.
+    @Test(arguments: ["h m", "ʃ", "p s t"])
+    func testWordWithoutAVowel(notation: String) throws {
+        let pronunciation = try pronunciation(notation)
+        #expect(pronunciation.syllables.isEmpty)
+        #expect(Word(string: "hmm", pronunciation: pronunciation).rhyme == nil)
+        let line = Line(parts: [Part(string: "Hmm")], tags: [.interjection], lastWordPronunciation: pronunciation)
+        #expect(line.rhyme == nil)
     }
 }

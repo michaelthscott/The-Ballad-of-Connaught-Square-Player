@@ -11,7 +11,7 @@ struct Syllable {
 	var nucleus: Nucleus
 	var coda: Coda? = nil
 	
-	// FIXME: What about the words like mmm?
+	// A word with no vowel, such as "hmm", has no syllables at all, so it never gets here and has no rhyme.
 	var rhyme: Rhyme? {
 		var phonemes: [Phoneme] = []
 		phonemes.append(nucleus.phoneme)

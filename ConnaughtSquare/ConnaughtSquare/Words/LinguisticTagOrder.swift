@@ -131,12 +131,9 @@ extension LinguisticTagOrder {
     ///   - rhs: Right-hand tag.
     /// - Returns: Whether the tags are ordered.
     func areOrdered(_ lhs: LinguisticTag, _ rhs: LinguisticTag) -> Bool {
-		// Tags missing from the ordering come after all the others.
-		let lhsIndex = index(of: WeightedLinguisticTag(rawValue: lhs)) ?? Int.max
-		let rhsIndex = index(of: WeightedLinguisticTag(rawValue: rhs)) ?? Int.max
-		return lhsIndex < rhsIndex
+		Self.areOrdered(lhs, rhs, positions: positions)
     }
-    
+
     /// Compares two arrays of linguistic tags.
     /// Note that two empty arrays are not ordered, and that an empty array is ordered last.
     /// - Parameters:
@@ -144,18 +141,52 @@ extension LinguisticTagOrder {
     ///   - rhs: Right-hand tags.
     /// - Returns: How the tags compare..
     func areOrdered(_ lhs: [LinguisticTag], _ rhs: [LinguisticTag]) -> Bool {
-        // The first position where the tags differ decides the order.
-        for (lhsTag, rhsTag) in zip(lhs, rhs) {
-            if areOrdered(lhsTag, rhsTag) {
-                return true
-            }
-            if areOrdered(rhsTag, lhsTag) {
-                return false
-            }
-        }
-        // When one array starts with the other, the longer one comes first.
-        return lhs.count > rhs.count
+		Self.areOrdered(lhs, rhs, positions: positions)
     }
+
+	/// The position of each tag in the ordering.
+	/// Sorting compares tags many times, so look them up here rather than searching the ordering for each comparison.
+	var positions: [LinguisticTag: Int] {
+		var positions: [LinguisticTag: Int] = [:]
+		for (position, tag) in ordering.elements.enumerated() {
+			positions[tag.rawValue] = position
+		}
+		return positions
+	}
+
+	/// Compares two tags by their positions.
+	/// - Parameters:
+	///   - lhs: Left-hand tag.
+	///   - rhs: Right-hand tag.
+	///   - positions: The positions of the tags, from ``positions``.
+	/// - Returns: Whether the tags are ordered.
+	static func areOrdered(_ lhs: LinguisticTag, _ rhs: LinguisticTag, positions: [LinguisticTag: Int]) -> Bool {
+		// Tags missing from the ordering come after all the others.
+		let lhsIndex = positions[lhs] ?? Int.max
+		let rhsIndex = positions[rhs] ?? Int.max
+		return lhsIndex < rhsIndex
+	}
+
+	/// Compares two arrays of linguistic tags by their positions.
+	/// Note that two empty arrays are not ordered, and that an empty array is ordered last.
+	/// - Parameters:
+	///   - lhs: Left-hand tags.
+	///   - rhs: Right-hand tags.
+	///   - positions: The positions of the tags, from ``positions``.
+	/// - Returns: How the tags compare.
+	static func areOrdered(_ lhs: [LinguisticTag], _ rhs: [LinguisticTag], positions: [LinguisticTag: Int]) -> Bool {
+		// The first position where the tags differ decides the order.
+		for (lhsTag, rhsTag) in zip(lhs, rhs) {
+			if areOrdered(lhsTag, rhsTag, positions: positions) {
+				return true
+			}
+			if areOrdered(rhsTag, lhsTag, positions: positions) {
+				return false
+			}
+		}
+		// When one array starts with the other, the longer one comes first.
+		return lhs.count > rhs.count
+	}
     
     /// Orders the tags in the specified order.
     /// - Parameter order: An order.

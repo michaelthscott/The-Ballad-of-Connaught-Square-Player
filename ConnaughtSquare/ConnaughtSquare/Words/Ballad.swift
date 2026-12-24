@@ -129,55 +129,127 @@ import PerformanceUtilities
 	/// - Parameter linguisticTagOrder: The tag order.
 	/// - Returns: The sorted lines.
 	func linesSortedByTags(_ linguisticTagOrder: LinguisticTagOrder) -> [Line] {
-		lines.sorted(by: { lhs, rhs in
-			linguisticTagOrder.areOrdered(lhs.tags, rhs.tags)
+		let positions = linguisticTagOrder.positions
+		return lines.sorted(by: { lhs, rhs in
+			LinguisticTagOrder.areOrdered(lhs.tags, rhs.tags, positions: positions)
 		})
 	}
 	
 	/// Sorts the lines so that they rhyme as much as possible.
 	/// - Returns: The sorted lines.
 	func linesSortedByRhyme() -> [Line] {
-		var rhymeIndices: [RhymeIndex] = []
-		for index in stride(from: lines.startIndex, to: lines.endIndex, by: 1) {
-			rhymeIndices.append(RhymeIndex(rhyme: lines[index].rhyme, index: index))
-		}
+		var unused = UnusedLines(rhymes: lines.map(\.rhyme))
 		var sorted: [Line] = []
+		sorted.reserveCapacity(lines.count)
+		/// Moves the line at the index to the sorted lines, returning its rhyme.
+		func use(_ index: Int) -> Rhyme? {
+			sorted.append(lines[index])
+			unused.use(index)
+			return unused.rhymes[index]
+		}
 		var firstRhyme: Rhyme? = nil
 		var secondRhyme: Rhyme? = nil
-		// TODO: This could probably be improved.
+		// Each pass places up to four lines, ABAB: the second line avoids the first line's rhyme,
+		// and the third and fourth lines prefer the first and second lines' rhymes.
 		while true {
 			// First line.
-			if let nextIndex = rhymeIndices.firstUnusedIndex() {
-				sorted.append(lines[nextIndex])
-				rhymeIndices[nextIndex].isUnused = false
-				firstRhyme = rhymeIndices[nextIndex].rhyme
+			if let nextIndex = unused.firstIndex() {
+				firstRhyme = use(nextIndex)
 			}
 			// Second line
-			if let nextIndex = rhymeIndices.firstUnusedIndex(avoiding: firstRhyme) {
-				sorted.append(lines[nextIndex])
-				rhymeIndices[nextIndex].isUnused = false
-				secondRhyme = rhymeIndices[nextIndex].rhyme
+			if let nextIndex = unused.firstIndex(avoiding: firstRhyme) {
+				secondRhyme = use(nextIndex)
 			}
-			if rhymeIndices.firstUnusedIndex() == nil {
+			if unused.isEmpty {
 				break
 			}
 			// Third line
-			if let nextIndex = rhymeIndices.firstUnusedIndex(prefering: firstRhyme) {
-				sorted.append(lines[nextIndex])
-				rhymeIndices[nextIndex].isUnused = false
+			if let nextIndex = unused.firstIndex(preferring: firstRhyme) {
+				_ = use(nextIndex)
 			}
-			if rhymeIndices.firstUnusedIndex() == nil {
+			if unused.isEmpty {
 				break
 			}
 			// Fourth line
-			if let nextIndex = rhymeIndices.firstUnusedIndex(prefering: secondRhyme) {
-				sorted.append(lines[nextIndex])
-				rhymeIndices[nextIndex].isUnused = false
+			if let nextIndex = unused.firstIndex(preferring: secondRhyme) {
+				_ = use(nextIndex)
 			}
-			if rhymeIndices.firstUnusedIndex() == nil {
+			if unused.isEmpty {
 				break
 			}
 		}
 		return sorted
+	}
+}
+
+/// The lines that ``Ballad/linesSortedByRhyme()`` hasn't placed yet, by index.
+/// It finds the next line, with or without a particular rhyme, without searching all the lines each time,
+/// as each search would otherwise start again from the first line.
+private struct UnusedLines {
+	/// The rhyme of each line.
+	let rhymes: [Rhyme?]
+	private var isUnused: [Bool]
+	private var unusedCount: Int
+	/// No unused line comes before this index.
+	private var earliest = 0
+	/// The indices of the lines with each rhyme, in order.
+	private let indicesByRhyme: [Rhyme: [Int]]
+	/// For each rhyme, no unused line with that rhyme comes before this position in its indices.
+	private var earliestByRhyme: [Rhyme: Int] = [:]
+
+	init(rhymes: [Rhyme?]) {
+		self.rhymes = rhymes
+		isUnused = Array(repeating: true, count: rhymes.count)
+		unusedCount = rhymes.count
+		var indicesByRhyme: [Rhyme: [Int]] = [:]
+		for (index, rhyme) in rhymes.enumerated() {
+			if let rhyme {
+				indicesByRhyme[rhyme, default: []].append(index)
+			}
+		}
+		self.indicesByRhyme = indicesByRhyme
+	}
+
+	var isEmpty: Bool {
+		unusedCount == 0
+	}
+
+	mutating func use(_ index: Int) {
+		isUnused[index] = false
+		unusedCount -= 1
+	}
+
+	/// The first unused line.
+	mutating func firstIndex() -> Int? {
+		while earliest < isUnused.count && !isUnused[earliest] {
+			earliest += 1
+		}
+		return earliest < isUnused.count ? earliest : nil
+	}
+
+	/// The first unused line with the rhyme, or else the first unused line.
+	mutating func firstIndex(preferring rhyme: Rhyme?) -> Int? {
+		guard let rhyme, let indices = indicesByRhyme[rhyme] else {
+			return firstIndex()
+		}
+		var position = earliestByRhyme[rhyme, default: 0]
+		while position < indices.count && !isUnused[indices[position]] {
+			position += 1
+		}
+		earliestByRhyme[rhyme] = position
+		return position < indices.count ? indices[position] : firstIndex()
+	}
+
+	/// The first unused line without the rhyme, or else the first unused line.
+	/// Lines that don't rhyme at all count as being without it.
+	mutating func firstIndex(avoiding rhyme: Rhyme?) -> Int? {
+		guard let rhyme, let first = firstIndex() else {
+			return firstIndex()
+		}
+		// Usually the first unused line already has a different rhyme, so this rarely goes far.
+		for index in first..<isUnused.count where isUnused[index] && rhymes[index] != rhyme {
+			return index
+		}
+		return first
 	}
 }

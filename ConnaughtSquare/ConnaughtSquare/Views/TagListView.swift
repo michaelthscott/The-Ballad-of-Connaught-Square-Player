@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-// FIXME: This is slow on iOS. Maybe we can simplify the ordering as an array and save the change back after an item has been moved.
-
 struct TagListView: View {
 	@Environment(Ballad.self) var ballad
 	

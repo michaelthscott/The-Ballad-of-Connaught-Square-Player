@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Reordering the tags in Settings is quicker, as the lines are rearranged about six times faster.
+
 ## [1.7] - 2026-12-24
 
 ### Changed

@@ -24,6 +24,9 @@ import PerformanceUtilities
 	let tags: [LinguisticTag]
 	/// The pronunciation of the last word, or `nil` if the line doesn't rhyme.
 	let lastWordPronunciation: Pronunciation?
+	/// The rhyme the line ends with, or `nil` if the line doesn't rhyme.
+	/// It's worked out once, as sorting the lines asks for it often.
+	let rhyme: Rhyme?
 	private let tagCounts: WeightedSet<WeightedLinguisticTag>
 
 	/// Creates a line with one or more parts, tagging the joined string.
@@ -47,6 +50,7 @@ import PerformanceUtilities
         self.string = Line.string(joining: parts)
         self.tags = tags
         self.lastWordPronunciation = lastWordPronunciation
+		rhyme = Line.lastWord(of: string, pronunciation: lastWordPronunciation)?.rhyme
 		tagCounts = WeightedSet<WeightedLinguisticTag>(tags.map { WeightedLinguisticTag(rawValue: $0, weight: 1)})
     }
 
@@ -125,19 +129,16 @@ import PerformanceUtilities
     /// The word is the last run of characters after a space, without the punctuation at either end,
     /// as `scripts/last-word-pronunciations` finds it.
     var lastWord: Word? {
-        guard let pronunciation = lastWordPronunciation,
+        Line.lastWord(of: string, pronunciation: lastWordPronunciation)
+    }
+
+    /// The last word in the string, if there's a pronunciation for it.
+    private static func lastWord(of string: String, pronunciation: Pronunciation?) -> Word? {
+        guard let pronunciation,
               let last = string.components(separatedBy: .whitespaces).last else {
             return nil
         }
         return Word(string: last.trimmingCharacters(in: .punctuationCharacters), pronunciation: pronunciation)
-    }
-    
-    /// The rhyme the line ends with if it is non-empty.
-    var rhyme: Rhyme? {
-        guard let word = lastWord, let rhyme = word.rhyme else {
-            return nil
-        }
-        return rhyme
     }
     
     /// A string in which shows the individual parts by surrounding them in quotes.
