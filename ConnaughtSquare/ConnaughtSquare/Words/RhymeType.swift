@@ -17,7 +17,8 @@ enum RhymeType: String {
 	case imperfect = "Imperfect"
 	case weak = "Weak"
 	case semi = "Semirhyme"
-	case forced = "Forced"
+	// There's no forced (oblique) rhyme, an imperfect match in sound such as "green" and "fiend",
+	// as there's no clear rule for how close the sounds must be.
 	case assonance = "Assonance"
 	case consonance = "Consonance"
 	case half = "Half Rhyme"
@@ -52,8 +53,6 @@ extension RhymeType {
 			return isWeakRhyme(lines)
 		case .semi:
 			return isSemiRhyme(lines)
-		case .forced:
-			return isForcedRhyme(lines)
 		case .assonance:
 			return isAssonanceRhyme(lines)
 		case .consonance:
@@ -98,48 +97,58 @@ extension RhymeType {
 		return first == second
 	}
 	
-	// TODO: Are these final syllables or syllables in equivalent positons (from the end?).
-	// A rhyme between a stressed and an unstressed syllable
+	/// A rhyme between a stressed and an unstressed final syllable, as in "wing" and "caring".
 	func isImperfectRhyme(_ pair: LinePair) -> Bool {
-		return false
+		guard let first = pair.first.lastWord?.finalSyllable, let second = pair.second.lastWord?.finalSyllable else {
+			return false
+		}
+		return first.isStressed != second.isStressed && soundsMatch(first, second)
 	}
-	
-	// TODO: Are these final syllables or syllables in equivalent positons (from the end?).
-	// A rhyme between two sets of one or more unstressed syllables.
+
+	/// A rhyme between two unstressed final syllables, as in "hammer" and "carpenter".
 	func isWeakRhyme(_ pair: LinePair) -> Bool {
-		return false
+		guard let first = pair.first.lastWord?.finalSyllable, let second = pair.second.lastWord?.finalSyllable else {
+			return false
+		}
+		return !first.isStressed && !second.isStressed && soundsMatch(first, second)
 	}
-	
-	// TODO: Is this a single rhyme with and extra (leading?) syllable in one word.
-	// A rhyme with an extra syllable on one word.
+
+	/// A single rhyme with an extra syllable at the end of one word, as in "bend" and "ending".
 	func isSemiRhyme(_ pair: LinePair) -> Bool {
-		return false
+		guard let first = pair.first.lastWord, let second = pair.second.lastWord else {
+			return false
+		}
+		func rhymes(_ shorter: Word, _ longer: Word) -> Bool {
+			guard let rhyme = shorter.perfectRhyme(syllablesFromEnd: 1) else { return false }
+			return rhyme == longer.semirhymeStem
+		}
+		return rhymes(first, second) || rhymes(second, first)
 	}
-	
-	// TODO: What is this?
-	// A rhyme with an imperfect match in sound.
-	func isForcedRhyme(_ pair: LinePair) -> Bool {
-		return false
-	}
-	
-	// TODO: Is the match of at least one correct?
-	// Matching vowels.
+
+	/// The stressed vowels match, as in "shake" and "hate".
 	func isAssonanceRhyme(_ pair: LinePair) -> Bool {
-		guard let first = pair.first.lastWord?.vowels, let second = pair.second.lastWord?.vowels else {
+		guard let first = pair.first.lastWord?.stressedVowel, let second = pair.second.lastWord?.stressedVowel else {
 			return false
 		}
-		let match = first.filter({ second.contains($0) })
-		return match.count > 0
+		return first == second
 	}
-	
-	// TODO: Is the match of at least one correct?
-	// Matching consonants.
+
+	/// The consonants after the stressed vowel match, as in "rabies" and "robbers".
+	/// Unlike a half rhyme, all of them must match, not just the last, and unlike a pararhyme, those before the stressed vowel don't count.
 	func isConsonanceRhyme(_ pair: LinePair) -> Bool {
-		guard let first = pair.first.lastWord?.consonants, let second = pair.second.lastWord?.consonants else {
+		guard let first = pair.first.lastWord?.consonantsAfterStressedVowel, let second = pair.second.lastWord?.consonantsAfterStressedVowel else {
 			return false
 		}
-		let match = first.filter({ second.contains($0) })
-		return match.count > 0
+		// Words ending in their stressed vowel have no consonants to match.
+		return !first.isEmpty && first == second
+	}
+
+	/// Whether the syllables' vowels and the consonants after them sound the same, whatever their stress.
+	private func soundsMatch(_ first: Syllable, _ second: Syllable) -> Bool {
+		func sounds(_ syllable: Syllable) -> [SpeechSound] {
+			([syllable.nucleus.phoneme] + (syllable.coda?.phonemes ?? [])).map(\.sound)
+		}
+		return sounds(first) == sounds(second)
 	}
 	
 	// Matching final consonants.

@@ -80,4 +80,28 @@ struct WordTests {
         #expect(tenderly.perfectRhyme(syllablesFromEnd: 3)?.description == "ˈɛ-n-d-ə-l-i")
         #expect(tenderly.perfectRhyme(syllablesFromEnd: 3) == slenderly.perfectRhyme(syllablesFromEnd: 3))
     }
+
+    @Test func testStressedVowel() throws {
+        #expect(try agreements().stressedVowel == Phoneme(sound: .fleece, stress: .primaryStress))
+        // A word without a primary stress has no stressed vowel.
+        #expect(try word("the", "ð ə").stressedVowel == nil)
+    }
+
+    @Test func testConsonantsAfterStressedVowel() throws {
+        // [ə, ɡɹ-ˈiː, m-ə-nts]: the consonants before the stressed vowel don't count.
+        #expect(try agreements().consonantsAfterStressedVowel.map(\.description) == ["m", "n", "t", "s"])
+        #expect(try word("buy", "b ˈaɪ").consonantsAfterStressedVowel.isEmpty)
+    }
+
+    /// The stem runs from the stressed vowel up to the final vowel, wherever the syllables divide the consonants between them.
+    @Test func testSemirhymeStem() throws {
+        let ending = try word("ending", "ˈɛ n d ɪ ŋ")
+        #expect(ending.semirhymeStem?.description == "ˈɛ-n-d")
+        #expect(ending.semirhymeStem == (try word("bend", "b ˈɛ n d").perfectRhyme(syllablesFromEnd: 1)))
+        // [ə, ɡɹ-ˈiː, m-ə-nts]
+        #expect(try agreements().semirhymeStem?.description == "ˈiː-m")
+        // The stressed syllable must be the penultimate one.
+        #expect(try bell().semirhymeStem == nil)
+        #expect(try word("tenderly", "t ˈɛ n d ə l i").semirhymeStem == nil)
+    }
 }

@@ -75,6 +75,36 @@ final class Word {
 		return Rhyme(phonemes: phonemes)
 	}
 
+	/// The sounds of a word whose stressed syllable is followed by one more syllable, up to that syllable's vowel.
+	/// It's matched against a single rhyme for a semirhyme, as in "bend" and "ending", where it's "ɛnd".
+	/// - Returns: The sounds, or `nil` if the penultimate syllable isn't stressed.
+	var semirhymeStem: Rhyme? {
+		guard let stressed = penultimateSyllable, stressed.isStressed, let final = finalSyllable else { return nil }
+		return Rhyme(phonemes: [stressed.nucleus.phoneme] + (stressed.coda?.phonemes ?? []) + (final.onset?.phonemes ?? []))
+	}
+
+	/// The syllable with the primary stress, or `nil` if no syllable is stressed.
+	var stressedSyllableIndex: Int? {
+		syllables.lastIndex { $0.isStressed }
+	}
+
+	/// The vowel of the stressed syllable.
+	var stressedVowel: Phoneme? {
+		guard let index = stressedSyllableIndex else { return nil }
+		return syllables[index].nucleus.phoneme
+	}
+
+	/// The consonants after the stressed vowel.
+	var consonantsAfterStressedVowel: [Phoneme] {
+		guard let index = stressedSyllableIndex else { return [] }
+		let syllables = syllables
+		var consonants = syllables[index].coda?.phonemes ?? []
+		for syllable in syllables[(index + 1)...] {
+			consonants += (syllable.onset?.phonemes ?? []) + (syllable.coda?.phonemes ?? [])
+		}
+		return consonants
+	}
+
 	var vowels: [Phoneme] {
 		pronunciation.phonemes.filter { $0.isVowel }
 	}

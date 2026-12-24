@@ -23,7 +23,7 @@ final class LinePairTests {
     
     @Test func testAvailableRhymes() throws {
         let pair = LinePair(first: lines[0], second: lines[0])
-        // TODO: Update when rhyme identification changes.
+        // "beat" is one stressed syllable, so paired with itself it can't be a double, dactylic, imperfect, weak or semirhyme.
         let expected: [RhymeType] = [.single, .syllabic, .assonance, .consonance, .half, .pararhyme, .alliteration]
         #expect(pair.availableRhymes == expected)
     }
