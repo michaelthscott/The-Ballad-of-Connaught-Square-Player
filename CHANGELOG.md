@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Settings › Tag Order no longer has a dropdown. Instead, the tag list's Count heading sorts the tags by how often they appear, and each tap flips between most and least often, with an arrow showing which. A Random button shuffles them.
+
+### Fixed
+
+- Reordering the tags clears the last performance from the Performance tab, rather than leaving its canto headings without their lines. Reordering during a performance stops it.
+
 ## [1.7.1] - 2026-12-24
 
 ### Fixed
