@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.8] - 2026-12-25
+
 ### Changed
 
 - Settings › Tag Order no longer has a dropdown. Instead, the tag list's Count heading sorts the tags by how often they appear, and each tap flips between most and least often, with an arrow showing which. A Random button shuffles them.
@@ -305,7 +307,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - As a result, `Composer.initialNote` is the most frequent pitch across the tunes rather than the highest, so compositions no longer begin at the ceiling of their range.
 - `TuneTests.testMostFrequentNoteNumber` was missing its `@Test` attribute and never ran.
 
-[Unreleased]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.8...HEAD
+[1.8]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.7.1...v1.8
 [1.7.1]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.7...v1.7.1
 [1.7]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.6.2...v1.7
 [1.6.2]: https://github.com/michaelthscott/The-Ballad-of-Connaught-Square-Player/compare/v1.6.1...v1.6.2
