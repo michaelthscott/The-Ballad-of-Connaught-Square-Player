@@ -53,11 +53,8 @@ struct SettingsWindow: View {
 					}
 					.formStyle(.grouped)
 				case .tagOrder:
-					VStack {
-						TagOrderView()
-						TagListView()
-					}
-					.padding()
+					TagListView()
+						.padding()
 				case .acknowledgements:
 					AcknowledgementsView()
 				case nil:

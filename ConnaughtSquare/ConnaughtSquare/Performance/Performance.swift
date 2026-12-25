@@ -144,6 +144,16 @@ private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Connaugh
         state = .stopped
     }
 
+    /// Stops the performance and clears what it has shown — the title, the canto headings and the
+    /// recited lines — as when the ballad is rearranged and the last performance no longer matches it.
+    func reset() {
+        stop()
+        ballad.isRecited = false
+        spokenPartCount = 0
+        isTitleAnnounced = false
+        announcedCantoCount = 0
+    }
+
     /// Changes the audio engine after any earlier change has been made.
     private func controlEngine(_ change: @escaping @Sendable (SoundBank) async -> Void) {
         let previous = engineControlTask

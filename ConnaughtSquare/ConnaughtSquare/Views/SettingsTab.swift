@@ -28,12 +28,6 @@ struct SettingsTab: View {
 				MusicSettingsView()
 				RecitationSettingsView()
 				Section {
-					TagOrderView()
-				} header: {
-					Text("Tags Order")
-						.font(.largeTitle)
-				}
-				Section {
 					TagListView()
 				} header: {
 					Text("Reorder Tags")

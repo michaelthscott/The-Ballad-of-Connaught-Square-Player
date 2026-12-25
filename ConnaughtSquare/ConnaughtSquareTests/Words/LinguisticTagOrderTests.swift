@@ -64,7 +64,7 @@ final class LinguisticTagOrderTests {
     }
 
     /// `WeightedSet` is a class, so rearranging it in place must still tell observers, or the tag list wouldn't refresh.
-    @Test(arguments: [TagSortOrder.ascending, .descending, .invert, .random])
+    @Test(arguments: TagSortOrder.allCases)
     func testReorderingNotifiesObservers(order: TagSortOrder) {
         let tags = LinguisticTagOrder(tags: [.noun(weight: 3), .verb(weight: 2), .adverb(weight: 1)])
         let notified = Mutex(false)

@@ -12,7 +12,7 @@ import Testing
 struct TagSortOrderTests {
 
     @Test func testAllCases() {
-        #expect(TagSortOrder.allCases == [.ascending, .descending, .invert, .random, .choose])
+        #expect(TagSortOrder.allCases == [.ascending, .descending, .random])
     }
 
     @Test(arguments: TagSortOrder.allCases)
@@ -25,7 +25,7 @@ struct TagSortOrderTests {
         #expect(order.id == order)
     }
 
-    /// The order is persisted in the settings, so it has to survive a round trip.
+    /// The order survives an encode/decode round trip.
     @Test(arguments: TagSortOrder.allCases)
     func testCodable(order: TagSortOrder) throws {
         let data = try PropertyListEncoder().encode([order])

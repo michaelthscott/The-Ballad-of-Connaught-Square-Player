@@ -205,12 +205,8 @@ extension LinguisticTagOrder {
                 guard let index = index(of: tags[position]) else { continue }
                 ordering.move(fromOffsets: IndexSet([index]), toOffset: position)
             }
-        case .invert:
-            ordering.reverse()
         case .random:
             ordering.shuffle()
-        case .choose:
-            break
         }
     }
 

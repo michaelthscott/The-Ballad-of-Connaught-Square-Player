@@ -96,6 +96,29 @@ struct PerformanceTests {
         #expect(performance.ballad.isRecited == false)
     }
 
+    /// Resetting stops the performance and clears everything it has shown, so no canto headings are left without their lines.
+    @Test func testResetClearsWhatThePerformanceShowed() async throws {
+        let performance = try makePerformance()
+        performance.play()
+        #expect(try await waitUntil { performance.isTitleAnnounced })
+        performance.stop()
+        performance.ballad.isRecited = true
+        performance.reset()
+        #expect(performance.state == .stopped)
+        #expect(!performance.isTitleAnnounced)
+        #expect(performance.announcedCantoCount == 0)
+        #expect(performance.spokenPartCount == 0)
+        #expect(performance.ballad.isRecited == false)
+    }
+
+    /// Resetting a playing performance stops it.
+    @Test func testResetWhilePlayingStops() async throws {
+        let performance = try makePerformance()
+        performance.play()
+        performance.reset()
+        #expect(performance.state == .stopped)
+    }
+
     /// Waits until the condition holds, checking every 50ms, or until the time runs out.
     /// - Returns: Whether the condition held.
     private func waitUntil(within limit: Duration = .seconds(5), _ condition: () -> Bool) async throws -> Bool {
